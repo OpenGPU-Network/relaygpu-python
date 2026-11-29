@@ -286,6 +286,18 @@ print(response.output_text)
 
 Responses on Relay is stateless: Relay sets `store: false`, and `previous_response_id` and `conversation` are refused. Resend the `input` each turn.
 
+The Responses API also runs through `run()`, with this client's key, errors and retry policy:
+
+```python
+from relaygpu import output_text
+
+response = relay.run("openai/gpt-5.5", {"input": "Say hello in five words."}, endpoint="responses")
+print(output_text(response))  # the text of the message items; response is the Responses object as sent
+```
+
+`endpoint="responses"` resolves the model's Responses route (`relay.models.get(name, endpoint="responses")`). A
+model that does not list that endpoint is refused by the server, and the call raises its typed error.
+
 ## Any model: `run()` and model resolution
 
 ```python
@@ -313,7 +325,8 @@ knows also get `Literal` hints for autocomplete.
   `wait=False` returns the `202` envelope instead (narrow it with `is_accepted`).
 - Request options are keyword arguments on every call: `timeout`, `on_progress`, `mode`, `store_output`,
   `webhook_url`, `idempotency_key`, `async_` (trailing underscore: `async` is a keyword), `upload`,
-  `inline_images`.
+  `inline_images`. `run()` also takes `endpoint` (`"chat_completions"` or `"responses"`) for a model with more
+  than one endpoint; without it the model's default route is used.
 
 ## Async tasks and `tasks.wait`
 

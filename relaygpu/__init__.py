@@ -7,6 +7,7 @@ from ._core import DEFAULT_BASE_URL as DEFAULT_BASE_URL
 from ._core import DEFAULT_TIMEOUT as DEFAULT_TIMEOUT
 from ._core import APIResponse as APIResponse
 from ._core import RetryOptions as RetryOptions
+from ._responses import output_text as output_text
 from ._run_common import is_accepted as is_accepted
 from ._sync.image import ImageResult as ImageResult
 from ._sync.image import RelayImage as RelayImage

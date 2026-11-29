@@ -13,6 +13,12 @@ minor for minor: 0.1.x here is the port of 0.1.x there. The API may change befor
 - **`error_detail`** on every error: the body's `error.detail` (the structured detail), beside `detail` (the legacy
   one, unchanged). `KEY_LIMIT_REACHED` carries `{"current_keys", "max_keys"}`, `UPSTREAM_ERROR` `{"upstream_code"}`.
 - **`webhooks.deliveries.list(start_time=..., end_time=...)`**: a creation window in Unix seconds.
+- **`endpoint`** for a model with more than one endpoint: `models.get(name, endpoint=...)` sends `?endpoint=` and
+  caches per endpoint; `run(model, input, endpoint=...)` submits to that endpoint's route through the same submit
+  path (retired refusal, `model_in_body`, uploads, idempotency key, async handling). `endpoint="responses"` returns the
+  Responses object as the server sends it, typed `OpenAIResponsesResponse`; `output_text(response)` joins its text
+  (the TS `outputText`). An endpoint the model does not list is the server's refusal, raised as its typed error.
+  `EndpointName` (`"chat_completions" | "responses"`) in `relaygpu.types`. Without `endpoint` nothing changes.
 - **Generated types** follow the prod public spec of 2026-11-29: `KlingTeam/v4` and `KlingTeam/v4-V2V`, seven
   new chat models, the Smith library shapes, the connected-apps shapes (`ConnectedApps`, `SpendCap`, `SpendCapUpdate`), `SubscriptionPlanView`
   (`GET /v2/customer/subscription/plans`, typed only, like the other subscription routes), the large storage rung in

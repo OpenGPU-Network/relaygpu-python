@@ -10,7 +10,17 @@ from typing import Any, Literal, overload
 import httpx
 
 from .._core import _UNSET, Query, RawBody, RetryOptions
-from ..types import AsyncAccepted, CostEstimate, HealthResponse, Mode, TaskProgress, UploadOptions, UsageInput
+from ..types import (
+    AsyncAccepted,
+    CostEstimate,
+    EndpointName,
+    HealthResponse,
+    Mode,
+    OpenAIResponsesResponse,
+    TaskProgress,
+    UploadOptions,
+    UsageInput,
+)
 from ._http import HttpClient
 from .account import Account
 from .audio import Audio
@@ -95,6 +105,26 @@ class Relay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
+        endpoint: Literal["responses"],
+    ) -> OpenAIResponsesResponse: ...
+
+    @overload
+    def run(
+        self,
+        model: str,
+        input: Mapping[str, Any],
+        *,
+        wait: Literal[True] = True,
+        on_progress: Callable[[TaskProgress], None] | None = None,
+        timeout: float | None = None,
+        mode: Mode | None = None,
+        store_output: str | None = None,
+        webhook_url: str | None = None,
+        idempotency_key: str | None = None,
+        async_: bool | None = None,
+        upload: UploadOptions | None = None,
+        inline_images: bool = False,
+        endpoint: Literal["chat_completions"] | None = None,
     ) -> dict[str, Any]: ...
 
     @overload
@@ -113,7 +143,8 @@ class Relay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-    ) -> dict[str, Any] | AsyncAccepted: ...
+        endpoint: EndpointName | None = None,
+    ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse: ...
 
     @overload
     def run(
@@ -131,7 +162,8 @@ class Relay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-    ) -> dict[str, Any] | AsyncAccepted: ...
+        endpoint: EndpointName | None = None,
+    ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse: ...
 
     def run(
         self,
@@ -148,11 +180,14 @@ class Relay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-    ) -> dict[str, Any] | AsyncAccepted:
+        endpoint: EndpointName | None = None,
+    ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse:
         """Runs any model: resolves its route through ``models.get``, submits, and (by default) waits for the result.
 
         A sync route returns its body; an async route (or ``async_=True``) waits and returns the task's ``result``;
-        ``wait=False`` returns the ``202`` envelope instead (narrow with ``is_accepted``).
+        ``wait=False`` returns the ``202`` envelope instead (narrow with ``is_accepted``). ``endpoint`` picks one of the
+        model's endpoints: ``endpoint="responses"`` returns the Responses object as the server sends it
+        (``relaygpu.output_text(response)`` joins its text).
         """
         return run(
             self,
@@ -168,6 +203,7 @@ class Relay:
             async_=async_,
             upload=upload,
             inline_images=inline_images,
+            endpoint=endpoint,
         )
 
     def estimate_cost(self, model: str, usage: UsageInput) -> CostEstimate:
