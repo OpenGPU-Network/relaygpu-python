@@ -37,6 +37,10 @@ class RelayError(Exception):
     type: str | None
     request_id: str | None
     detail: Any
+    """The body's legacy ``detail``: a string, the field list on request validation, or an object."""
+    error_detail: Any
+    """``error.detail``, the structured detail when the API sends one: ``{"current_keys", "max_keys"}`` on
+    ``KEY_LIMIT_REACHED``, ``{"upstream_code"}`` on ``UPSTREAM_ERROR``; ``None`` when absent."""
     retry_after: float | None
     """Seconds, from ``Retry-After`` (429/503 and ``409 IDEMPOTENCY_IN_PROGRESS``)."""
 
@@ -49,6 +53,7 @@ class RelayError(Exception):
         type: str | None = None,
         request_id: str | None = None,
         detail: Any = None,
+        error_detail: Any = None,
         retry_after: float | None = None,
     ) -> None:
         super().__init__(message)
@@ -58,6 +63,7 @@ class RelayError(Exception):
         self.type = type
         self.request_id = request_id
         self.detail = detail
+        self.error_detail = error_detail
         self.retry_after = retry_after
 
     def __str__(self) -> str:

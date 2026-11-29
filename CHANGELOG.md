@@ -3,6 +3,27 @@
 `relaygpu-client` versions track the TypeScript client [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client)
 minor for minor: 0.1.x here is the port of 0.1.x there. The API may change before 1.0.
 
+## 0.1.4 (unreleased)
+
+- **Connected apps and "log out everywhere"** (dashboard login, `jwt=`, only): `account.connected_apps()`
+  (`GET /v2/customer/oauth/grants`), `account.disconnect_app(grant_id)` (`DELETE …/oauth/grants/{grant_id}`),
+  `account.set_connected_apps_spend_cap(limit_usd)` (`PATCH …/oauth/spend-cap`, `None` removes the cap) and
+  `account.revoke_sessions()` (`POST /v2/customer/sessions/revoke`: ends every dashboard login of the account,
+  the client's own included; API keys, the superkey and connected apps keep working). Never retried.
+- **`error_detail`** on every error: the body's `error.detail` (the structured detail), beside `detail` (the legacy
+  one, unchanged). `KEY_LIMIT_REACHED` carries `{"current_keys", "max_keys"}`, `UPSTREAM_ERROR` `{"upstream_code"}`.
+- **`webhooks.deliveries.list(start_time=..., end_time=...)`**: a creation window in Unix seconds.
+- **Generated types** follow the prod public spec of 2026-11-29: `KlingTeam/v4` and `KlingTeam/v4-V2V`, seven
+  new chat models, the Smith library shapes, the connected-apps shapes (`ConnectedApps`, `SpendCap`, `SpendCapUpdate`), `SubscriptionPlanView`
+  (`GET /v2/customer/subscription/plans`, typed only, like the other subscription routes), the large storage rung in
+  `MediaStoragePricing` (`large`, `large_threshold_bytes`), per-key rate limits documented as at least 1, new
+  chat and Responses request fields; `IndexTeam/IndexTTS-2`, `decart/lucy-2.5` and `zai-org/glm-5.2` left the
+  model map (retired).
+- **README**: examples on `black-forest-labs/FLUX-2-pro` (`Qwen/qwen-image` is retired), the image is saved with
+  the extension of its link, the Kling estimate passes `sound: False`, only image, video and audio uploads are
+  accepted (`415 FILE_TYPE_UNSUPPORTED`), lifetimes are "1 hour by default", the free `relay1h` upload needs an
+  account that has topped up or holds an active promo.
+
 ## 0.1.3 (2026-11-09)
 
 - **Generated types** follow the prod public spec of 2026-11-08 (Relay Roll 47): the OpenAI Responses route

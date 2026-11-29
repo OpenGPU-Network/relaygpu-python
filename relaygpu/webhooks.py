@@ -111,6 +111,10 @@ class WebhookDeliveryListParams(TypedDict, total=False):
     outcome: Literal["delivered", "failed", "gave_up", "blocked"] | None
     page: str | None
     task_id: str | None
+    start_time: int | None
+    """Unix seconds, inclusive: deliveries for tasks or runs created at or after it (the window is on creation, not delivery)."""
+    end_time: int | None
+    """Unix seconds, exclusive (default now)."""
 
 
 class WebhookVerificationError(RelayError):

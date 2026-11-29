@@ -216,6 +216,11 @@ class TestRoutes:
         await maybe(wh.deliveries.get("wf:7c9e6679-7425"))
         assert m.calls[1].url == "http://relay.test/v2/customer/webhook-deliveries/wf:7c9e6679-7425"
 
+    async def test_deliveries_list_sends_the_creation_window_in_unix_seconds(self, make: Any) -> None:
+        m = Mock(json_reply(200, {"object": "page", "data": [], "has_more": False, "next_page": None}))
+        await maybe(make(m, retry=False).webhooks.deliveries.list(start_time=1795000000, end_time=1795086400, page=None))
+        assert parse_qsl(urlsplit(m.calls[0].url).query) == [("start_time", "1795000000"), ("end_time", "1795086400")]
+
     async def test_an_inference_key_gets_the_servers_403_as_permission_denied(self, make: Any) -> None:
         wh = make(Mock(relay_error(403, None)), retry=False).webhooks
         with pytest.raises(PermissionDeniedError):

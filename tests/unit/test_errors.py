@@ -17,6 +17,7 @@ from relaygpu import (
     IdempotencyKeyReusedError,
     InvalidRequestError,
     KeyBudgetExhaustedError,
+    KeyLimitReachedError,
     ModelNotFoundError,
     PermissionDeniedError,
     RateLimitError,
@@ -50,6 +51,18 @@ def test_status_picks_the_class_code_refines_it() -> None:
     assert isinstance(error_from_response(403, envelope("SCOPE_DENIED"), h()), ScopeDeniedError)
     assert isinstance(error_from_response(404, envelope("MODEL_NOT_FOUND"), h()), ModelNotFoundError)
     assert isinstance(error_from_response(422, envelope("IDEMPOTENCY_KEY_REUSED"), h()), IdempotencyKeyReusedError)
+
+
+def test_error_detail_carries_the_structured_detail_beside_the_legacy_string() -> None:
+    e = error_from_response(403, envelope("KEY_LIMIT_REACHED", detail={"current_keys": 2, "max_keys": 2}), h())
+    assert isinstance(e, KeyLimitReachedError)
+    assert (e.detail, e.error_detail) == ("d", {"current_keys": 2, "max_keys": 2})
+    up = error_from_response(502, envelope("UPSTREAM_ERROR", detail={"upstream_code": None}), h())
+    assert up.error_detail == {"upstream_code": None}
+    assert error_from_response(402, envelope("KEY_BUDGET_EXHAUSTED"), h()).error_detail is None
+    assert error_from_response(500, "plain text", h()).error_detail is None
+    e2 = pickle.loads(pickle.dumps(e))
+    assert e2.error_detail == {"current_keys": 2, "max_keys": 2}
 
 
 def test_unknown_code_degrades_to_the_status_class_and_keeps_the_code() -> None:

@@ -63,7 +63,9 @@ class AsyncKeys:
     async def create(self, **fields: Unpack[CreateKeyRequest]) -> CreateKeyResponse:
         """``POST /v2/customer/keys``. The response's ``key`` is the full secret and is returned **only here**, once; store it
         now (every later response masks it). The first key on a custom tier becomes the superkey (``is_superkey: True``).
-        ``key_budget`` is custom-tier only (403 otherwise). Never retried (a retry could mint twice)."""
+        ``key_budget`` is custom-tier only (403 otherwise). Each ``restrictions.rate_limits`` value is at least 1 and at most
+        the tier's (refused otherwise). At the tier's key limit the server answers ``KeyLimitReachedError``, whose
+        ``error_detail`` is ``{"current_keys", "max_keys"}``. Never retried (a retry could mint twice)."""
         return cast(CreateKeyResponse, await self._call("POST", "/v2/customer/keys", dict(fields)))
 
     async def get(self, key_id: str) -> KeyResponse:
@@ -75,7 +77,8 @@ class AsyncKeys:
         raise KeyNotFoundError(f"Key not found: {key_id}", code="KEY_NOT_FOUND")
 
     async def update(self, key_id: str, **patch: Unpack[UpdateKeyRequest]) -> KeyMutationResult:
-        """``PATCH /v2/customer/keys/{key_id}``: send only what changes; ``restrictions`` is replaced, not merged."""
+        """``PATCH /v2/customer/keys/{key_id}``: send only what changes; ``restrictions`` is replaced, not merged (each
+        ``rate_limits`` value at least 1)."""
         return cast(KeyMutationResult, await self._call("PATCH", _key_path(key_id), dict(patch)))
 
     async def rename(self, key_id: str, name: str) -> KeyMutationResult:

@@ -5,9 +5,10 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
+import httpx
 import pytest
 
-from relaygpu import AuthenticationError, PermissionDeniedError
+from relaygpu import AuthenticationError, CredentialNotPermittedError, PermissionDeniedError, RelayInternalError
 from tests.helpers import Mock, json_reply, maybe, relay_error
 
 
@@ -90,3 +91,45 @@ async def test_f9_an_inference_keys_403_surfaces_as_permission_denied(make: Any)
 async def test_credits_history_with_a_superkey_401_surfaces_as_authentication_error(make: Any) -> None:
     with pytest.raises(AuthenticationError):
         await maybe(make(Mock(relay_error(401, None)), retry=False).account.credits_history())
+
+
+async def test_connected_apps_list_disconnect_and_spend_cap(make: Any) -> None:
+    apps = {"grants": [{"grant_id": "g/1", "client_id": "c", "scope": "relay", "created_at": "t"}], "spend_cap": {"limit_usd": None}}
+    m = Mock(
+        json_reply(200, apps),
+        httpx.Response(204),
+        json_reply(200, {"limit_usd": 5.0, "remaining_usd": 5.0}),
+        json_reply(200, {"limit_usd": None, "remaining_usd": None}),
+    )
+    account = make(m, jwt="a.b.c", api_key=None, retry=False).account
+    assert await maybe(account.connected_apps()) == apps
+    assert await maybe(account.disconnect_app("g/1")) is None
+    assert (await maybe(account.set_connected_apps_spend_cap(5.0)))["remaining_usd"] == 5.0
+    await maybe(account.set_connected_apps_spend_cap(None))
+    assert [(r["method"], r["path"], r["body"]) for r in (req(m, i) for i in range(4))] == [
+        ("GET", "/v2/customer/oauth/grants", None),
+        ("DELETE", "/v2/customer/oauth/grants/g%2F1", None),
+        ("PATCH", "/v2/customer/oauth/spend-cap", {"limit_usd": 5.0}),
+        ("PATCH", "/v2/customer/oauth/spend-cap", {"limit_usd": None}),
+    ]
+    assert m.calls[0].headers["authorization"] == "Bearer a.b.c"
+
+
+async def test_revoke_sessions_posts_once_with_the_login_and_answers_none(make: Any) -> None:
+    m = Mock(httpx.Response(204))
+    assert await maybe(make(m, jwt="a.b.c", api_key=None).account.revoke_sessions()) is None
+    assert [(r["method"], r["path"], r["body"]) for r in [req(m, 0)]] == [("POST", "/v2/customer/sessions/revoke", None)]
+    assert m.calls[0].headers["authorization"] == "Bearer a.b.c"
+    assert "x-api-key" not in m.calls[0].headers
+
+
+async def test_revoke_sessions_is_never_retried_and_maps_its_refusals(make: Any) -> None:
+    m = Mock(relay_error(401, "INVALID_TOKEN"), relay_error(403, "CREDENTIAL_NOT_PERMITTED"), relay_error(500, None))
+    account = make(m, jwt="a.b.c", api_key=None).account
+    with pytest.raises(AuthenticationError):
+        await maybe(account.revoke_sessions())
+    with pytest.raises(CredentialNotPermittedError):
+        await maybe(account.revoke_sessions())
+    with pytest.raises(RelayInternalError):  # a 500 on a POST without an idempotency key is not retried
+        await maybe(account.revoke_sessions())
+    assert len(m.calls) == 3

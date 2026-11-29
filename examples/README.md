@@ -19,7 +19,7 @@ python examples/01_image.py
 
 | File | What it does | Run | Billed |
 |---|---|---|---|
-| `01_image.py` | `Qwen/qwen-image`, prints the link, saves the image to the temp dir | `python examples/01_image.py ["prompt"]` | yes |
+| `01_image.py` | `black-forest-labs/FLUX-2-pro`, prints the link, saves the image to the temp dir | `python examples/01_image.py ["prompt"]` | yes |
 | `02_video_wait.py` | Kling v3 T2V, 3 s, `std`; waits with progress | `python examples/02_video_wait.py ["prompt"]` | yes |
 | `02_video_wait_async.py` | the same with `AsyncRelay` + `asyncio.run`: submit, then `tasks.wait` | `python examples/02_video_wait_async.py ["prompt"]` | yes |
 | `03_upload_motion_control.py` | explicit upload (`relay1d`) + implicit bytes upload into Kling v3 Motion Control; returns the `202`, deletes the explicit upload | `python examples/03_upload_motion_control.py <video.mp4> <image URL>` | yes |

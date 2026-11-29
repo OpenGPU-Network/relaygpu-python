@@ -96,7 +96,7 @@ def self_test(port: int) -> bool:
                 "event": "task.completed",
                 "status": "completed",
                 "task_id": "direct:self-test",
-                "model": "Qwen/qwen-image",
+                "model": "black-forest-labs/FLUX-2-pro",
                 "result": {"urls": ["https://cdn.relaygpu.com/content/x"]},
             },
         )

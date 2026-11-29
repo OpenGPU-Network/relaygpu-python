@@ -99,6 +99,7 @@ def error_from_response(status: int, body: Any, headers: httpx.Headers | Mapping
         detail = err["detail"]
     else:
         detail = None
+    error_detail = err.get("detail") if err is not None else None
     emsg = err.get("message") if err is not None else None
     message = (
         (emsg if isinstance(emsg, str) and emsg else None)
@@ -114,6 +115,7 @@ def error_from_response(status: int, body: Any, headers: httpx.Headers | Mapping
         type=etype,
         request_id=request_id,
         detail=detail,
+        error_detail=error_detail,
         retry_after=parse_retry_after(hdrs.get("retry-after")),
         headers=hdrs,
     )

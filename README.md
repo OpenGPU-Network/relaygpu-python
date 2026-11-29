@@ -5,7 +5,7 @@
 The Python client for [Relay](https://relaygpu.com): image, video and audio generation, async tasks, file
 uploads, webhook verification, workflows, account and keys, with typed errors. Request and response types are
 generated from Relay's public OpenAPI spec. Chat is not wrapped: point the OpenAI SDK at Relay
-([quickstart 6](#6-chat-use-the-sdk-you-already-have)). A port of the TypeScript client
+([quickstart 6](#6-text-use-the-sdk-you-already-have)). A port of the TypeScript client
 [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client), version for version (0.1.x ↔ 0.1.x).
 
 ```bash
@@ -53,7 +53,7 @@ with Relay(os.environ["RELAY_API_KEY"]) as relay:
 from relaygpu import AsyncRelay
 
 async with AsyncRelay(os.environ["RELAY_API_KEY"]) as relay:
-    result = await relay.image.generate("Qwen/qwen-image", {"prompt": "a lighthouse at dusk"})
+    result = await relay.image.generate("black-forest-labs/FLUX-2-pro", {"prompt": "a lighthouse at dusk"})
 ```
 
 ## Quickstarts
@@ -63,7 +63,7 @@ Each one is a runnable file in [`examples/`](examples/) (how to run them:
 
 ### 1. Image
 
-Generate an image with `Qwen/qwen-image`, print its link and save it.
+Generate an image with `black-forest-labs/FLUX-2-pro`, print its link and save it.
 ([`examples/01_image.py`](examples/01_image.py))
 
 ```python
@@ -71,20 +71,22 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from relaygpu import ContentPolicyDeclinedError, InsufficientCreditsError, Relay
 
 with Relay(os.environ["RELAY_API_KEY"], base_url=os.environ.get("RELAY_BASE_URL")) as relay:
     try:
         result = relay.image.generate(
-            "Qwen/qwen-image",
-            {"prompt": "A red fox in an autumn forest", "size": "1024x1024"},
+            "black-forest-labs/FLUX-2-pro",
+            {"prompt": "A red fox in an autumn forest", "width": 1024, "height": 1024},
         )
         image = result.images[0]
-        print("url:", image.url)  # a link that lives 1 h; pass store_output="relay7d" to keep it longer
+        print("url:", image.url)  # a link that lives 1 h by default; pass store_output="relay7d" to keep it longer
 
-        ext = (image.mime_type or "image/bin").split("/")[1]
-        path = Path(tempfile.gettempdir()) / f"relay-image.{ext}"
+        # A link result has no mime_type: take the extension from the link, else from the base64 result's type.
+        suffix = Path(urlsplit(image.url or "").path).suffix or "." + (image.mime_type or "image/png").split("/")[1]
+        path = Path(tempfile.gettempdir()) / f"relay-image{suffix}"
         image.save(path)  # downloads the link (without your key) or decodes base64
         print("saved:", path)
     except InsufficientCreditsError as e:
@@ -119,7 +121,7 @@ with Relay(os.environ["RELAY_API_KEY"], base_url=os.environ.get("RELAY_BASE_URL"
             on_progress=lambda p: print(f"{p['status']} after {p['elapsed_seconds']}s"),
         )
         urls = (task.get("result") or {}).get("urls") or []
-        print("video:", urls[0] if urls else None)  # expires 1 h after completion unless you pass store_output
+        print("video:", urls[0] if urls else None)  # expires 1 h after completion by default, unless you pass store_output
     except TaskFailedError as e:
         # The task ran and failed: e.code is the task's error_code (e.g. CONTENT_POLICY_DECLINED, UPSTREAM_TIMEOUT).
         sys.exit(f"task {e.task_id} failed: {e.code or 'unclassified'}: {e}")
@@ -144,7 +146,8 @@ video_path, image_url = Path(sys.argv[1]), sys.argv[2]
 with Relay(os.environ["RELAY_API_KEY"], base_url=os.environ.get("RELAY_BASE_URL")) as relay:
     try:
         # Form 1, explicit: host the file yourself and get a link any *_url field takes.
-        # relay1h is free; relay1d / relay7d / relay30d are billed per file (relay.pricing.get()["media_storage"]).
+        # relay1h is free once your account has topped up (or holds an active promo); relay1d / relay7d /
+        # relay30d are billed per file (relay.pricing.get()["media_storage"]).
         file = relay.files.upload(video_path, retention="relay1d")  # streamed from disk; media type sniffed
         print("uploaded:", file["file_id"], file["url"], "expires", file["expires_at"])
 
@@ -288,7 +291,7 @@ Responses on Relay is stateless: Relay sets `store: false`, and `previous_respon
 ```python
 from relaygpu import is_accepted
 
-out = relay.run("Qwen/qwen-image", {"prompt": "a lighthouse at dusk"})  # the output body
+out = relay.run("black-forest-labs/FLUX-2-pro", {"prompt": "a lighthouse at dusk"})  # the output body
 sub = relay.run("KlingTeam/v3-T2V", {"prompt": "waves", "duration": 3}, wait=False)
 if is_accepted(sub):
     print(sub["task_id"])  # the 202 envelope
@@ -329,7 +332,7 @@ task = relay.tasks.wait(
 second. `on_progress` fires on status transitions (`queued` → `running` → `completed`) with `elapsed_seconds`,
 and that is all there is: no queue position, no logs and no cancel, by design. A failed task raises
 `TaskFailedError` with `code` = the task's `error_code`. Task polls need no key: the task id is the access
-token. A task's result expires 1 hour after it finishes. `relay.tasks.get(task_id)` reads the status once.
+token. A task's result expires 1 hour after it finishes, by default. `relay.tasks.get(task_id)` reads the status once.
 
 Workflow runs have no long-poll: `workflows.wait_run` polls the run every 1 s, backing off to 5 s (default
 budget 30 min).
@@ -364,6 +367,8 @@ relay.files.list(source="upload")  # one page; files.list_all(...) iterates ever
 relay.files.delete(file["file_id"])  # the link goes down now; no refund
 ```
 
+- Only image, video and audio files are accepted; any other type is refused with `415`
+  (`FILE_TYPE_UNSUPPORTED`).
 - `files.upload` takes `bytes`, a path (`pathlib.Path` or `str`), a binary file object (`open(p, "rb")`) or an
   iterator of bytes (`AsyncRelay` also takes an async iterator). Paths and file objects are streamed in
   chunks, never read whole into memory.
@@ -374,7 +379,9 @@ relay.files.delete(file["file_id"])  # the link goes down now; no refund
   ones are still uploaded.
 - One file is at most 100 MB (the server answers `413`, `FileTooLargeError`). The media type comes from
   `content_type=`, else from the file's first bytes.
-- `relay1h` is free within a daily quota; `relay1d`, `relay7d` and `relay30d` are billed per file at upload.
+- `relay1h` is free within a daily quota, for accounts that have topped up at least once or hold an active
+  promo (otherwise the upload is refused with `402`); `relay1d`, `relay7d` and `relay30d` are billed per file
+  at upload.
 
 ## How long result links live
 
@@ -382,7 +389,7 @@ Result links (`urls`, `audio_url`, …) and uploaded files expire. By default a 
 after the task finishes. To keep outputs longer, buy storage per request with `store_output`:
 
 ```python
-relay.image.generate("Qwen/qwen-image", {"prompt": "a lighthouse"}, store_output="relay7d")
+relay.image.generate("black-forest-labs/FLUX-2-pro", {"prompt": "a lighthouse"}, store_output="relay7d")
 ```
 
 | `store_output` / `retention` | Lifetime | Fee |
@@ -412,6 +419,9 @@ checks the signature and the timestamp (±5 min, `tolerance=300`) and returns th
 - Delivery is at-least-once: dedupe on the `webhook-id` header.
 - `relay.webhooks.secret()`, `.rotate_secret()` and `.deliveries.list()` / `.deliveries.get(task_id_or_run_id)`
   need a JWT or a partner superkey.
+- `deliveries.list(start_time=..., end_time=...)` narrows the list to tasks or runs created in that window (Unix
+  seconds; `start_time` inclusive, `end_time` exclusive and now by default). The window is on when the task was
+  created, not on when it was delivered.
 
 ## Errors
 
@@ -443,7 +453,7 @@ from `relaygpu`). A code this release does not know falls back to the status cla
 from relaygpu import KeyBudgetExhaustedError, RateLimitError, RelayAPIError
 
 try:
-    relay.image.generate("Qwen/qwen-image", {"prompt": "a lighthouse"})
+    relay.image.generate("black-forest-labs/FLUX-2-pro", {"prompt": "a lighthouse"})
 except KeyBudgetExhaustedError:
     print("this key's budget is spent")
 except RateLimitError as e:
@@ -454,6 +464,9 @@ except RelayAPIError as e:
 
 - `e.request_id` is the id to quote to support; `e.retry_after` (seconds) is set from `Retry-After`;
   `e.detail` is the server's detail.
+- `e.error_detail` is the structured detail when the server sends one (`error.detail` in the body), else
+  `None`. At the tier's key limit, `keys.create` raises `KeyLimitReachedError` with
+  `e.error_detail == {"current_keys": 2, "max_keys": 2}`; on `UPSTREAM_ERROR` it carries `upstream_code`.
 - `TaskFailedError`: an async task (or workflow run) ended `failed`; `e.code` is the task's `error_code`,
   `e.task_id` and `e.task` carry the rest.
 - `APIConnectionError` (no HTTP answer), `APITimeoutError` (a `timeout` ran out),
@@ -485,12 +498,28 @@ relay.keys.revoke(key_id)
 These routes take a dashboard JWT or a custom-tier superkey. A plain inference key gets the server's 403
 (`PermissionDeniedError`); the SDK does not guess the key class. `keys.create` returns the full secret in
 `key` once; every later response masks it, so store it then. Address keys by `key_id`. `key_budget` is for
-custom tiers only. Query parameters are keyword arguments with the API's names (`from` is spelled `from_`).
+custom tiers only. A key's `restrictions.rate_limits` values are each at least 1 (a lower value is refused) and
+narrow the tier's limit; they are checked against the account's shared per-minute count. Query parameters are
+keyword arguments with the API's names (`from` is spelled `from_`).
+
+These take a dashboard login (`Relay(jwt=...)`) only; an API key or a superkey is refused:
+
+```python
+apps = relay.account.connected_apps()  # {"grants": [...], "spend_cap": {"limit_usd", "remaining_usd"}}
+relay.account.disconnect_app(apps["grants"][0]["grant_id"])  # its access ends within 5 minutes
+relay.account.set_connected_apps_spend_cap(20)  # None removes the cap
+relay.account.revoke_sessions()  # log out everywhere
+```
+
+Connected apps are the apps you connected to your account through OAuth; they share one spend cap.
+`revoke_sessions()` ends every dashboard login of the account, the client's own `jwt` included: its next call
+raises `AuthenticationError`, and signing in again works at once. API keys, the superkey and connected apps keep
+working; to stop one of those, revoke the key or disconnect the app.
 
 ## Cost estimates
 
 ```python
-est = relay.estimate_cost("KlingTeam/v3-T2V", {"duration_seconds": 3, "quality_mode": "std"})
+est = relay.estimate_cost("KlingTeam/v3-T2V", {"duration_seconds": 3, "quality_mode": "std", "sound": False})
 print(est["usd"], est["basis"])
 ```
 
