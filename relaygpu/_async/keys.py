@@ -77,8 +77,8 @@ class AsyncKeys:
         raise KeyNotFoundError(f"Key not found: {key_id}", code="KEY_NOT_FOUND")
 
     async def update(self, key_id: str, **patch: Unpack[UpdateKeyRequest]) -> KeyMutationResult:
-        """``PATCH /v2/customer/keys/{key_id}``: send only what changes; ``restrictions`` is replaced, not merged (each
-        ``rate_limits`` value at least 1)."""
+        """``PATCH /v2/customer/keys/{key_id}``: send only what changes; ``restrictions`` is replaced, not merged (the
+        ``rate_limits`` rule is in :meth:`create`)."""
         return cast(KeyMutationResult, await self._call("PATCH", _key_path(key_id), dict(patch)))
 
     async def rename(self, key_id: str, name: str) -> KeyMutationResult:

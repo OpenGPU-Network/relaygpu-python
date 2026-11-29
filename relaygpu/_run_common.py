@@ -118,6 +118,7 @@ def task_failed_error(task_id: str, task: TaskStatus, request_id: str | None) ->
         task.get("error") or f"Task {task_id} failed",
         code=task.get("error_code"),
         detail=task.get("error_detail"),
+        error_detail=task.get("error_detail"),
         request_id=request_id,
         task_id=task_id,
         task=task,

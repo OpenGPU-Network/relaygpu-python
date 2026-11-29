@@ -134,9 +134,10 @@ class TestTasksWait:
         with pytest.raises(TaskFailedError) as ei:
             await maybe(make(m).tasks.wait(ID))
         e = ei.value
-        assert (e.code, e.message, e.detail, e.task_id, e.task, e.request_id) == (
+        assert (e.code, e.message, e.detail, e.error_detail, e.task_id, e.task, e.request_id) == (
             "CONTENT_POLICY_DECLINED",
             failed["error"],
+            failed["error_detail"],
             failed["error_detail"],
             ID,
             failed,

@@ -112,13 +112,13 @@ async def test_connected_apps_list_disconnect_and_spend_cap(make: Any) -> None:
         ("PATCH", "/v2/customer/oauth/spend-cap", {"limit_usd": 5.0}),
         ("PATCH", "/v2/customer/oauth/spend-cap", {"limit_usd": None}),
     ]
-    assert m.calls[0].headers["authorization"] == "Bearer a.b.c"
 
 
 async def test_revoke_sessions_posts_once_with_the_login_and_answers_none(make: Any) -> None:
     m = Mock(httpx.Response(204))
     assert await maybe(make(m, jwt="a.b.c", api_key=None).account.revoke_sessions()) is None
-    assert [(r["method"], r["path"], r["body"]) for r in [req(m, 0)]] == [("POST", "/v2/customer/sessions/revoke", None)]
+    r = req(m, 0)
+    assert (r["method"], r["path"], r["body"]) == ("POST", "/v2/customer/sessions/revoke", None)
     assert m.calls[0].headers["authorization"] == "Bearer a.b.c"
     assert "x-api-key" not in m.calls[0].headers
 

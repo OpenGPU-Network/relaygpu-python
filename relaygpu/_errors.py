@@ -84,7 +84,9 @@ def class_for(status: int, code: str | None, stream_type: str | None) -> type[Re
 
 
 def error_from_response(status: int, body: Any, headers: httpx.Headers | Mapping[str, str]) -> RelayAPIError:
-    """The typed error for a non-2xx answer. ``body`` is the parsed JSON (or text, or ``None``)."""
+    """The typed error for a non-2xx answer. ``body`` is the parsed JSON (or text, or ``None``). ``detail`` is the legacy
+    surface (the body's ``detail``, else ``error.detail``); ``error_detail`` (``error.detail``) is the one to read for
+    structured data."""
     hdrs = headers if isinstance(headers, httpx.Headers) else httpx.Headers(headers)
     err: dict[str, Any] | None = body["error"] if isinstance(body, dict) and isinstance(body.get("error"), dict) else None
     # An int `code` is the OpenAI-shaped pre-first-chunk stream error (bool is not a code).
@@ -93,13 +95,8 @@ def error_from_response(status: int, body: Any, headers: httpx.Headers | Mapping
     etype = err["type"] if err is not None and isinstance(err.get("type"), str) else None
     rid = err.get("request_id") if err is not None else None
     request_id = rid if isinstance(rid, str) else hdrs.get("x-request-id")
-    if isinstance(body, dict) and "detail" in body:
-        detail = body["detail"]
-    elif err is not None and "detail" in err:
-        detail = err["detail"]
-    else:
-        detail = None
     error_detail = err.get("detail") if err is not None else None
+    detail = body["detail"] if isinstance(body, dict) and "detail" in body else error_detail
     emsg = err.get("message") if err is not None else None
     message = (
         (emsg if isinstance(emsg, str) and emsg else None)

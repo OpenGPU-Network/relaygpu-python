@@ -37,10 +37,12 @@ class RelayError(Exception):
     type: str | None
     request_id: str | None
     detail: Any
-    """The body's legacy ``detail``: a string, the field list on request validation, or an object."""
+    """The legacy surface: the body's ``detail`` (a string, the field list on request validation, or an object). Read
+    ``error_detail`` for structured data."""
     error_detail: Any
     """``error.detail``, the structured detail when the API sends one: ``{"current_keys", "max_keys"}`` on
-    ``KEY_LIMIT_REACHED``, ``{"upstream_code"}`` on ``UPSTREAM_ERROR``; ``None`` when absent."""
+    ``KEY_LIMIT_REACHED``, ``{"upstream_code"}`` on ``UPSTREAM_ERROR``, a failed task's ``error_detail`` on
+    ``TaskFailedError``; ``None`` when absent."""
     retry_after: float | None
     """Seconds, from ``Retry-After`` (429/503 and ``409 IDEMPOTENCY_IN_PROGRESS``)."""
 
