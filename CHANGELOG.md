@@ -3,7 +3,7 @@
 `relaygpu-client` versions track the TypeScript client [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client)
 minor for minor: 0.1.x here is the port of 0.1.x there. The API may change before 1.0.
 
-## 0.1.4 (unreleased)
+## 0.1.4 (2026-11-30)
 
 - **Connected apps and "log out everywhere"** (dashboard login, `jwt=`, only): `account.connected_apps()`
   (`GET /v2/customer/oauth/grants`), `account.disconnect_app(grant_id)` (`DELETE …/oauth/grants/{grant_id}`),
