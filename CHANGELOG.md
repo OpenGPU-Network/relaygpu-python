@@ -18,7 +18,7 @@ minor for minor: 0.1.x here is the port of 0.1.x there. The API may change befor
   path (retired refusal, `model_in_body`, uploads, idempotency key, async handling). `endpoint="responses"` returns the
   Responses object as the server sends it, typed `OpenAIResponsesResponse`; `output_text(response)` joins its text
   (the TS `outputText`). An endpoint the model does not list is the server's refusal, raised as its typed error.
-  `EndpointName` (`"chat_completions" | "responses"`) in `relaygpu.types`. Without `endpoint` nothing changes.
+  `ModelEndpointName` (`"chat_completions" | "responses"`) in `relaygpu.types`. Without `endpoint` nothing changes.
 - **Generated types** follow the prod public spec of 2026-11-29: `KlingTeam/v4` and `KlingTeam/v4-V2V`, seven
   new chat models, the Smith library shapes, the connected-apps shapes (`ConnectedApps`, `SpendCap`, `SpendCapUpdate`), `SubscriptionPlanView`
   (`GET /v2/customer/subscription/plans`, typed only, like the other subscription routes), the large storage rung in

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from .._run_common import SubmitResult, accepted_envelope, build_body, resolve_endpoint
 from .._util import random_uuid
-from ..types import AsyncAccepted, EndpointName, Mode, TaskProgress, UploadOptions
+from ..types import AsyncAccepted, Mode, ModelEndpointName, TaskProgress, UploadOptions
 
 if TYPE_CHECKING:
     from .client import Relay
@@ -30,7 +30,7 @@ def submit(
     upload: UploadOptions | None = None,
     inline_images: bool = False,
     timeout: float | None = None,
-    endpoint: EndpointName | None = None,
+    endpoint: ModelEndpointName | None = None,
 ) -> SubmitResult:
     """Submits ``input`` to the model's route (with ``endpoint``, the route of that endpoint of the model). An async
     submit carries ``idempotency_key`` (default: a fresh UUID) and is retried safely; a sync submit carries no key and
@@ -66,7 +66,7 @@ def run(
     async_: bool | None = None,
     upload: UploadOptions | None = None,
     inline_images: bool = False,
-    endpoint: EndpointName | None = None,
+    endpoint: ModelEndpointName | None = None,
 ) -> dict[str, Any] | AsyncAccepted:
     """Runs any model by name. The route, ``model_in_body`` and ``async_default`` come from ``relay.models.get(model)``;
     a retired or unknown model raises (``ModelRetiredError`` / ``ModelNotFoundError``) before anything is submitted.

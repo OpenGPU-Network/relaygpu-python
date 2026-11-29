@@ -12,9 +12,9 @@ from .._core import _UNSET, Query, RawBody, RetryOptions
 from ..types import (
     AsyncAccepted,
     CostEstimate,
-    EndpointName,
     HealthResponse,
     Mode,
+    ModelEndpointName,
     OpenAIResponsesResponse,
     TaskProgress,
     UploadOptions,
@@ -142,7 +142,7 @@ class AsyncRelay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-        endpoint: EndpointName | None = None,
+        endpoint: ModelEndpointName | None = None,
     ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse: ...
 
     @overload
@@ -161,7 +161,7 @@ class AsyncRelay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-        endpoint: EndpointName | None = None,
+        endpoint: ModelEndpointName | None = None,
     ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse: ...
 
     async def run(
@@ -179,7 +179,7 @@ class AsyncRelay:
         async_: bool | None = None,
         upload: UploadOptions | None = None,
         inline_images: bool = False,
-        endpoint: EndpointName | None = None,
+        endpoint: ModelEndpointName | None = None,
     ) -> dict[str, Any] | AsyncAccepted | OpenAIResponsesResponse:
         """Runs any model: resolves its route through ``models.get``, submits, and (by default) waits for the result.
 

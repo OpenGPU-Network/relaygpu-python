@@ -12,7 +12,7 @@ import pytest
 SNIPPET = """
 from relaygpu import (AsyncRelay, ContentPolicyDeclinedError, FileTooLargeError, KeyBudgetExhaustedError, Relay,
     RelayError, TaskFailedError, WebhookVerificationError, error_from_response, is_accepted, output_text, verify_webhook)
-from relaygpu.types import AsyncAccepted, EndpointName, OpenAIResponsesResponse, TaskStatus
+from relaygpu.types import AsyncAccepted, ModelEndpointName, OpenAIResponsesResponse, TaskStatus
 
 def f(r: Relay) -> None:
     done: TaskStatus = r.video.generate("KlingTeam/v3-T2V", {}, wait=True)
@@ -21,7 +21,7 @@ def f(r: Relay) -> None:
     resp: OpenAIResponsesResponse = r.run("openai/gpt-5.5", {"input": "hi"}, endpoint="responses")
     text: str = output_text(resp)
     chat: dict[str, object] = r.run("openai/gpt-5.5", {}, endpoint="chat_completions")
-    ep: EndpointName = "responses"
+    ep: ModelEndpointName = "responses"
     r.models.get("openai/gpt-5.5", endpoint=ep)
 """
 

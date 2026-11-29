@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, cast
 from .. import _clock
 from .. import _run_common as common
 from .._util import model_path
-from ..types import EndpointName, HealthResponse, ModelCatalog, ModelDetail, ModelRow, PricingResponse, TiersResponse
+from ..types import HealthResponse, ModelCatalog, ModelDetail, ModelEndpointName, ModelRow, PricingResponse, TiersResponse
 
 if TYPE_CHECKING:
     from .client import AsyncRelay
@@ -33,7 +33,7 @@ class AsyncModels:
         rows_all = list(seen.values())
         return [r for r in rows_all if r.get("tag") == tag] if tag else rows_all
 
-    async def get(self, name: str, *, endpoint: EndpointName | None = None) -> ModelDetail:
+    async def get(self, name: str, *, endpoint: ModelEndpointName | None = None) -> ModelDetail:
         """``GET /v2/models/{name}``: route, request/response schema, example, pricing, status. Cached per client and
         endpoint for 5 minutes. An unknown name raises ``ModelNotFoundError`` (never cached); a retired model resolves
         with ``status: "retired"``.

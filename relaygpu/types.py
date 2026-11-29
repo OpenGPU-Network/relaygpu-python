@@ -54,7 +54,7 @@ Retention: TypeAlias = str
 StoreOutput: TypeAlias = str
 """A ``store_output`` SKU: ``provider`` (default) or ``relay1d|relay7d|relay30d``; the live set is ``/v2/pricing.media_storage``."""
 
-EndpointName = Literal["chat_completions", "responses"]
+ModelEndpointName = Literal["chat_completions", "responses"]
 """One of a model's endpoints (``endpoints`` in its detail), for ``models.get(name, endpoint=...)`` and
 ``run(..., endpoint=...)``. An endpoint the model does not list is refused by the server."""
 
@@ -133,7 +133,6 @@ class CostEstimate(TypedDict):
 __all__ = [
     "AsyncAccepted",
     "CostEstimate",
-    "EndpointName",
     "FileListResponse",
     "FileObject",
     "HealthResponse",
@@ -147,6 +146,7 @@ __all__ = [
     "ModelCatalog",
     "ModelDetail",
     "ModelEndpoint",
+    "ModelEndpointName",
     "ModelRow",
     "PricingResponse",
     "PricingRow",
