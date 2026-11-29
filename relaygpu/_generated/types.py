@@ -116,6 +116,28 @@ class AnthropicStreamEvent(TypedDict, total=False):
     type: str
 
 
+class AssetRow(TypedDict, total=False):
+    """One file of the account: a file Smith delivered or one the person"""
+
+    file_id: Required[str]
+    filename: str | None
+    kind: Literal["image", "video", "audio"] | None
+    url: str | None
+    thumbnail_url: str | None
+    expires_at: str | None
+    width: int | None
+    height: int | None
+    duration_s: float | None
+    session_id: str | None
+    in_library: Required[bool]
+    library_status: Literal["kept", "leaving"] | None
+    leaving_reason: Literal["credits", "removed"] | None
+    source: Required[Literal["smith", "upload"]]
+    size_bytes: int | None
+    description: str | None
+    save_prices_usd: dict[str, float | None]
+
+
 class AsyncTaskAccepted(TypedDict, total=False):
     """Response returned when async mode is enabled (HTTP 202 Accepted)."""
 
@@ -306,6 +328,26 @@ class ConductorUseCase(TypedDict, total=False):
     excluded: Required[list[ConductorExcluded]]
 
 
+class ConnectedApp(TypedDict, total=False):
+    """ConnectedApp"""
+
+    grant_id: Required[str]
+    client_id: Required[str]
+    client_name: str | None
+    logo_uri: str | None
+    client_uri: str | None
+    scope: Required[str]
+    created_at: Required[str]
+    last_used_at: str | None
+
+
+class ConnectedApps(TypedDict, total=False):
+    """ConnectedApps"""
+
+    grants: Required[list[ConnectedApp]]
+    spend_cap: Required[SpendCap]
+
+
 class ContainerConnection(TypedDict, total=False):
     """`managed_container`: `ssh -p <port> <user>@<hostname>`."""
 
@@ -410,6 +452,9 @@ class CustomerPricingItem(TypedDict, total=False):
     per_1m_cache_write_1h_input_tokens: float | None
     per_1m_cache_write_5m_input_tokens_long: float | None
     per_1m_cache_write_1h_input_tokens_long: float | None
+    per_1m_cache_write_input_tokens: float | None
+    per_1m_cache_write_input_tokens_long: float | None
+    per_1m_text_input_tokens: float | None
     is_override: bool
 
 
@@ -1291,7 +1336,7 @@ class KeyListResponse(TypedDict, total=False):
     keys: Required[list[KeyResponse]]
 
 
-# Rate limit restrictions for a key (must be <= tier limits)
+# Rate limit thresholds for a key. Each is at least 1 and narrows the
 KeyRateLimits = TypedDict(
     "KeyRateLimits",
     {
@@ -1595,6 +1640,63 @@ class KlingV3T2VResponse(TypedDict, total=False):
     expires_at: str | None
 
 
+# Request schema for Kling v4 (`KlingTeam/v4`): text, keyframes or
+KlingV4Request = TypedDict(
+    "KlingV4Request",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["720p", "1080p"]',
+        "duration": 'int',
+        "aspect_ratio": 'Literal["16:9", "9:16", "1:1", "21:9", "adaptive"] | None',
+        "first_frame_url": 'str | None',
+        "middle_frame_urls": 'list[str] | None',
+        "last_frame_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class KlingV4Response(TypedDict, total=False):
+    """Response schema for both Kling v4 routes. `duration` is the billed"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+
+
+# Request schema for Kling v4 V2V (`KlingTeam/v4-V2V`): edit a base video
+KlingV4V2VRequest = TypedDict(
+    "KlingV4V2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["720p", "1080p"]',
+        "duration": 'int',
+        "aspect_ratio": 'Literal["16:9", "9:16", "1:1", "21:9", "adaptive"] | None',
+        "first_frame_url": 'str | None',
+        "middle_frame_urls": 'list[str] | None',
+        "last_frame_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "base_video_url": 'str | None',
+        "keep_original_audio": 'bool',
+    },
+    total=False,
+)
+
+
 class LastSpawn(TypedDict, total=False):
     """How the last attempt on this row went, across all customers — Relay's"""
 
@@ -1609,6 +1711,36 @@ class LevelView(TypedDict, total=False):
     level: Required[Literal["smart", "smarter", "smartest"]]
     label: Required[str]
     enabled: Required[bool]
+
+
+class LibraryAdded(TypedDict, total=False):
+    """The file in the Library, and what keeping it cost."""
+
+    file_id: Required[str]
+    filename: str | None
+    kind: Literal["image", "video", "audio"] | None
+    url: str | None
+    thumbnail_url: str | None
+    expires_at: str | None
+    width: int | None
+    height: int | None
+    duration_s: float | None
+    session_id: str | None
+    in_library: Required[bool]
+    library_status: Literal["kept", "leaving"] | None
+    leaving_reason: Literal["credits", "removed"] | None
+    source: Required[Literal["smith", "upload"]]
+    size_bytes: int | None
+    description: str | None
+    save_prices_usd: dict[str, float | None]
+    cost_usd: Required[float]
+
+
+class LibraryList(TypedDict, total=False):
+    """LibraryList"""
+
+    items: Required[list[AssetRow]]
+    monthly_usd: float | None
 
 
 class Lifetime(TypedDict, total=False):
@@ -1670,12 +1802,22 @@ LucyVton3Request = TypedDict(
 )
 
 
+class MediaStorageLargeFees(TypedDict, total=False):
+    """The large rung: per-file fees for a file whose stored size is over"""
+
+    relay1d: float | None
+    relay7d: float | None
+    relay30d: float | None
+
+
 class MediaStoragePricing(TypedDict, total=False):
     """Per-file fee for keeping an output on Relay's CDN."""
 
     relay1d: float | None
     relay7d: float | None
     relay30d: float | None
+    large: MediaStorageLargeFees | None
+    large_threshold_bytes: int | None
     unit: str
 
 
@@ -1993,10 +2135,14 @@ OpenAIChatRequest = TypedDict(
         "seed": 'int | None',
         "tools": 'list[dict[str, Any]] | None',
         "tool_choice": 'str | dict[str, Any] | None',
+        "parallel_tool_calls": 'bool | None',
         "n": 'int | None',
         "logprobs": 'bool | None',
         "top_logprobs": 'int | None',
         "user": 'str | None',
+        "safety_identifier": 'str | None',
+        "prompt_cache_key": 'str | None',
+        "verbosity": 'Literal["low", "medium", "high"] | None',
         "stream_options": 'dict[str, Any] | None',
         "store": 'bool | None',
         "chat_template_kwargs": 'dict[str, Any] | None',
@@ -2004,7 +2150,7 @@ OpenAIChatRequest = TypedDict(
         "min_p": 'float | None',
         "repetition_penalty": 'float | None',
         "logit_bias": 'dict[str, Any] | None',
-        "reasoning_effort": 'Literal["none", "low", "medium", "high", "xhigh", "max"] | None',
+        "reasoning_effort": 'Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"] | None',
         "reasoning": 'dict[str, Any] | None',
         "include_reasoning": 'bool | None',
         "structured_outputs": 'bool | None',
@@ -2051,6 +2197,8 @@ class OpenAIResponsesRequest(TypedDict, total=False):
     metadata: dict[str, str] | None
     text: dict[str, Any] | None
     truncation: Literal["auto", "disabled"] | None
+    prompt_cache_key: str | None
+    safety_identifier: str | None
     stream: bool | None
     store: bool | None
     previous_response_id: str | None
@@ -2135,6 +2283,9 @@ class PricingItem(TypedDict, total=False):
     per_1m_cache_write_1h_input_tokens: float | None
     per_1m_cache_write_5m_input_tokens_long: float | None
     per_1m_cache_write_1h_input_tokens_long: float | None
+    per_1m_cache_write_input_tokens: float | None
+    per_1m_cache_write_input_tokens_long: float | None
+    per_1m_text_input_tokens: float | None
 
 
 class PricingResponse(TypedDict, total=False):
@@ -2187,6 +2338,7 @@ class QueuedMessage(TypedDict, total=False):
     message_id: Required[str]
     position: Required[int]
     running_session_id: str | None
+    reason: Required[Literal["session", "account"]]
 
 
 # Qwen3-TTS-Flash text-to-speech request (audio source, direct mode only).
@@ -2365,6 +2517,13 @@ class RelayTtsResponse(TypedDict, total=False):
     normalized_alignment: dict[str, Any] | None
 
 
+class RenameBody(TypedDict, total=False):
+    """A new name, a description, or both."""
+
+    filename: str | None
+    description: str | None
+
+
 class ResponsesReasoning(TypedDict, total=False):
     """`reasoning` on a Responses request: forwarded as sent; each model takes its own effort values."""
 
@@ -2499,8 +2658,10 @@ class SessionRow(TypedDict, total=False):
     status: Required[Literal["idle", "queued", "running"]]
     level: Required[Literal["smart", "smarter", "smartest"]]
     updated_at: str | None
+    last_prompt_at: str | None
     total_usd: Required[float]
     pinned: bool
+    expires_at: str | None
 
 
 class SessionView(TypedDict, total=False):
@@ -2511,9 +2672,12 @@ class SessionView(TypedDict, total=False):
     status: Required[Literal["idle", "queued", "running"]]
     level: Required[Literal["smart", "smarter", "smartest"]]
     updated_at: str | None
+    last_prompt_at: str | None
     total_usd: Required[float]
     pinned: bool
+    expires_at: str | None
     queued: list[QueuedMessage]
+    assets: list[AssetRow]
     prompt_version: Required[str]
     last_seq: Required[int]
     created_at: str | None
@@ -2659,6 +2823,19 @@ class SoraT2VResponse(TypedDict, total=False):
     expires_at: str | None
 
 
+class SpendCap(TypedDict, total=False):
+    """SpendCap"""
+
+    limit_usd: float | None
+    remaining_usd: float | None
+
+
+class SpendCapUpdate(TypedDict, total=False):
+    """SpendCapUpdate"""
+
+    limit_usd: Required[float | None]
+
+
 class StepAnswered(TypedDict, total=False):
     """The answer to a paused step: `running` after Continue, `interrupted`"""
 
@@ -2713,6 +2890,16 @@ class SubscribeView(TypedDict, total=False):
     next_retry_at: str | None
     trial: Required[SubscriptionTrialView]
     setup_url: str | None
+
+
+class SubscriptionPlanView(TypedDict, total=False):
+    """SubscriptionPlanView"""
+
+    plan_id: Required[str]
+    label: Required[str]
+    price_usd: Required[float]
+    credits_usd: Required[float]
+    sandbox_minutes: Required[int]
 
 
 class SubscriptionTrialView(TypedDict, total=False):
@@ -2805,14 +2992,15 @@ class TranslationNote(TypedDict, total=False):
 
 
 class TurnAccepted(TypedDict, total=False):
-    """The message was taken: it started (`accepted`) or waits for the turn"""
+    """The message was taken: it started (`accepted`) or waits (`queued`) for"""
 
-    status: Required[Literal["accepted", "queued"]]
+    status: Required[Literal["accepted", "queued", "attached"]]
     message_id: Required[str]
     session_id: Required[str]
     turn_id: str | None
     position: int | None
     running_session_id: str | None
+    reason: Literal["session", "account"] | None
 
 
 class UnavailableStep(TypedDict, total=False):
@@ -3371,6 +3559,7 @@ __all__ = [
     "AnthropicMessagesRequest",
     "AnthropicMessagesResponse",
     "AnthropicStreamEvent",
+    "AssetRow",
     "AsyncTaskAccepted",
     "Availability",
     "BillingMode",
@@ -3387,6 +3576,8 @@ __all__ = [
     "ConductorRung",
     "ConductorTable",
     "ConductorUseCase",
+    "ConnectedApp",
+    "ConnectedApps",
     "ContainerConnection",
     "CpuSpec",
     "CreateKeyRequest",
@@ -3473,12 +3664,18 @@ __all__ = [
     "KlingV3Shot",
     "KlingV3T2VRequest",
     "KlingV3T2VResponse",
+    "KlingV4Request",
+    "KlingV4Response",
+    "KlingV4V2VRequest",
     "LastSpawn",
     "LevelView",
+    "LibraryAdded",
+    "LibraryList",
     "Lifetime",
     "Lucy25Request",
     "LucyVideoResponse",
     "LucyVton3Request",
+    "MediaStorageLargeFees",
     "MediaStoragePricing",
     "MessageCreate",
     "MetricsBucket",
@@ -3530,6 +3727,7 @@ __all__ = [
     "RelayErrorResponse",
     "RelayTtsRequest",
     "RelayTtsResponse",
+    "RenameBody",
     "ResponsesReasoning",
     "RevokeKeyResponse",
     "RoutingPair",
@@ -3555,12 +3753,15 @@ __all__ = [
     "SoraProT2VResponse",
     "SoraT2VRequest",
     "SoraT2VResponse",
+    "SpendCap",
+    "SpendCapUpdate",
     "StepAnswered",
     "StreamErrorResponse",
     "StreamErrorResponseError",
     "Stt1AdditionalFormat",
     "SubscribeRequest",
     "SubscribeView",
+    "SubscriptionPlanView",
     "SubscriptionTrialView",
     "SubscriptionView",
     "TaskStatusResponse",
