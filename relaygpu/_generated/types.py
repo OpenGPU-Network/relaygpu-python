@@ -2142,6 +2142,8 @@ OpenAIChatRequest = TypedDict(
         "user": 'str | None',
         "safety_identifier": 'str | None',
         "prompt_cache_key": 'str | None',
+        "prompt_cache_retention": 'Literal["in_memory", "24h"] | None',
+        "prompt_cache_options": 'Any',
         "verbosity": 'Literal["low", "medium", "high"] | None',
         "stream_options": 'dict[str, Any] | None',
         "store": 'bool | None',
@@ -2198,6 +2200,8 @@ class OpenAIResponsesRequest(TypedDict, total=False):
     text: dict[str, Any] | None
     truncation: Literal["auto", "disabled"] | None
     prompt_cache_key: str | None
+    prompt_cache_retention: Literal["in_memory", "24h"] | None
+    prompt_cache_options: Any
     safety_identifier: str | None
     stream: bool | None
     store: bool | None
