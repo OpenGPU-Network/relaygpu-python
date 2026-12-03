@@ -3,6 +3,12 @@
 `relaygpu-client` versions track the TypeScript client [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client)
 minor for minor: 0.1.x here is the port of 0.1.x there. The API may change before 1.0.
 
+## 0.1.5 (2026-12-03)
+
+- **Generated types** follow the prod public spec of 2026-12-03: `prompt_cache_retention` (`"in_memory" | "24h"`)
+  on `OpenAIChatRequest` and `OpenAIResponsesRequest` (how long the provider keeps the prompt cache; each model takes
+  one of the two), beside `prompt_cache_options`, which the server refuses with 422. No breaking change.
+
 ## 0.1.4 (2026-11-30)
 
 - **Connected apps and "log out everywhere"** (dashboard login, `jwt=`, only): `account.connected_apps()`
