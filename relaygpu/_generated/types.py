@@ -2254,13 +2254,15 @@ class PrefsPatch(TypedDict, total=False):
 
     ask_before_image: bool | None
     ask_before_video: bool | None
+    suggest_drafts: bool | None
 
 
 class PrefsView(TypedDict, total=False):
-    """The account's Smith switches (both off until set)."""
+    """The account's Smith switches (ask-before: off until set; suggest drafts: on until turned off)."""
 
     ask_before_image: Required[bool]
     ask_before_video: Required[bool]
+    suggest_drafts: Required[bool]
 
 
 class PricingItem(TypedDict, total=False):
