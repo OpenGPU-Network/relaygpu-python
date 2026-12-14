@@ -451,8 +451,8 @@ Every error extends `RelayError`. HTTP errors extend `RelayAPIError`; the HTTP s
 | 410 | `GoneError` |
 | 422 | `ValidationError` |
 | 429 | `RateLimitError` |
-| 500 | `RelayInternalError` |
-| 502 | `ProviderError` |
+| 500 | `RelayInternalError`, or `ProviderError` for a provider code (below) |
+| 502 | `ProviderError` (a proxy can still answer 502) |
 | 503 | `CapacityError` |
 | 504 | `UpstreamTimeoutError` |
 
@@ -461,6 +461,11 @@ The `error.code` then picks a subclass: `KEY_BUDGET_EXHAUSTED` raises `KeyBudget
 `ValidationError`). Every code in Relay's error catalog has a class (all in `relaygpu.errors`, re-exported
 from `relaygpu`). A code this release does not know falls back to the status class and keeps `e.code`;
 `e.code` may also be `None`.
+
+Provider failures answer HTTP 500, with `error.code` `UPSTREAM_ERROR`, `PROVIDER_UNAVAILABLE`,
+`PROVIDER_SCHEMA_MISMATCH` or `IMAGE_NO_OUTPUT`; branch on `e.code` or catch `ProviderError`. They raise
+`UpstreamError`, `ProviderUnavailableError`, `ProviderSchemaMismatchError` and `ImageNoOutputError`, each a
+`ProviderError`. A 500 with any other code, or none, raises a `RelayInternalError`.
 
 ```python
 from relaygpu import KeyBudgetExhaustedError, RateLimitError, RelayAPIError
