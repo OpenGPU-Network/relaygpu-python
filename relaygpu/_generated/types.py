@@ -455,6 +455,7 @@ class CustomerPricingItem(TypedDict, total=False):
     per_1m_cache_write_input_tokens: float | None
     per_1m_cache_write_input_tokens_long: float | None
     per_1m_text_input_tokens: float | None
+    per_input_image: float | None
     is_override: bool
 
 
@@ -899,12 +900,18 @@ GeminiRequest = TypedDict(
     "GeminiRequest",
     {
         "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
-        "prompt": 'Required[str]',
+        "prompt": 'str | None',
         "model": 'str | None',
         "image": 'str | None',
         "images": 'list[str] | None',
         "aspect_ratio": 'Literal["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:4", "4:1", "1:8", "8:1"] | None',
         "image_size": 'Literal["0.5K", "1K", "2K", "4K"] | None',
+        "thinking_level": 'Literal["minimal", "medium"] | None',
+        "background": 'Literal["auto", "transparent", "opaque"] | None',
+        "mime_type": 'Literal["image/png", "image/jpeg"] | None',
+        "person_generation": 'Literal["allow_all", "allow_adult", "allow_none"] | None',
+        "prominent_people": 'Literal["allow", "block"] | None',
+        "task": 'Literal["svg_layering", "upscale"] | None',
         "mode": 'Literal["auto", "direct"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
@@ -928,20 +935,27 @@ class GeminiResponse(TypedDict, total=False):
     mode: str | None
 
 
-# Request schema for the GPT Image 2 family: gpt-image-2 and the two
+# Request schema for the GPT Image 2 family: gpt-image-2, the two
 GptImage2Request = TypedDict(
     "GptImage2Request",
     {
         "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
-        "model": 'Literal["openai/gpt-image-2", "openai/gpt-image-2.5-sunburst", "openai/gpt-image-2.5-flare"]',
+        "model": 'Literal["openai/gpt-image-2", "openai/gpt-image-2.5-sunburst", "openai/gpt-image-2.5-flare", "openai/gpt-image-2.6-sunburst", "openai/gpt-image-2.6-flare"]',
         "prompt": 'Required[str]',
         "size": 'Literal["1024x768", "1024x1024", "1024x1536", "1536x1024", "2560x1440", "3840x2160"] | None',
         "quality": 'Literal["low", "medium", "high", "auto", "xhigh", "max"] | None',
         "n": 'int | None',
-        "output_format": 'Literal["png", "jpeg"] | None',
+        "output_format": 'Literal["png", "jpeg", "webp", "gif"] | None',
+        "complexity": 'Literal["low", "medium", "high"] | None',
+        "frame_count": 'int | None',
+        "frame_duration_ms": 'int | None',
+        "background": 'Literal["transparent", "opaque", "auto"] | None',
+        "moderation": 'Literal["low", "auto"] | None',
+        "safety_identifier": 'str | None',
         "output_compression": 'int | None',
         "image": 'str | list[str] | None',
         "mask": 'str | None',
+        "markup": 'str | None',
         "mode": 'Literal["auto", "direct"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
@@ -2292,6 +2306,7 @@ class PricingItem(TypedDict, total=False):
     per_1m_cache_write_input_tokens: float | None
     per_1m_cache_write_input_tokens_long: float | None
     per_1m_text_input_tokens: float | None
+    per_input_image: float | None
 
 
 class PricingResponse(TypedDict, total=False):
@@ -2617,6 +2632,8 @@ SeedreamRequest = TypedDict(
         "size": 'str',
         "watermark": 'bool | None',
         "output_format": 'Literal["png", "jpeg"] | None',
+        "background": 'Literal["auto", "transparent", "opaque"] | None',
+        "safety_identifier": 'str | None',
         "mode": 'Literal["auto", "direct"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
