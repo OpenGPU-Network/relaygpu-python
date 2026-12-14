@@ -266,7 +266,9 @@ def class_name(code: str) -> str:
 
 def gen_errors(spec: dict[str, Any]) -> tuple[str, list[str]]:
     codes: list[str] = spec["components"]["schemas"]["RelayError"]["properties"]["code"]["x-relay-error-codes"]
-    statuses: dict[str, int] = json.loads(STATUSES.read_text("utf-8"))
+    # An entry is the status, or {"status", "base"} when the class family differs from the wire status
+    # (provider codes answer 500 but stay ProviderError, base 502).
+    statuses: dict[str, int | dict[str, int]] = json.loads(STATUSES.read_text("utf-8"))
     unmapped = [c for c in codes if c not in statuses]
     imports = [*sorted(set(BASES.values())), "RelayAPIError"]
     lines = [BANNER, '"""Error-code subclasses: codes from `x-relay-error-codes`, HTTP status from scripts/error_statuses.json."""', ""]
@@ -274,8 +276,9 @@ def gen_errors(spec: dict[str, Any]) -> tuple[str, list[str]]:
     table: list[str] = []
     exported: list[str] = []
     for code in codes:
-        status = statuses.get(code)
-        base = BASES.get(status, "RelayAPIError")  # an unmapped code (None) gets the default
+        entry = statuses.get(code)
+        status, family = (entry["status"], entry["base"]) if isinstance(entry, dict) else (entry, entry)
+        base = BASES.get(family, "RelayAPIError")  # an unmapped code (None) gets the default
         name = class_name(code)
         if name == base:  # the code IS the base (e.g. VALIDATION_ERROR)
             table.append(f"    {json.dumps(code)}: {base},")

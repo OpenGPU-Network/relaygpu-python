@@ -77,8 +77,14 @@ def parse_retry_after(value: str | None) -> float | None:
 
 
 def class_for(status: int, code: str | None, stream_type: str | None) -> type[RelayAPIError]:
-    base = (STREAM_TYPE_CLASSES.get(stream_type) if stream_type else None) or STATUS_CLASSES.get(status) or RelayAPIError
     refined = ERROR_CODE_CLASSES.get(code) if code else None
+    # Provider failures answer 500 (since 2026-12-08): a 500 carrying a provider code is a ProviderError, not RelayInternalError.
+    provider_at_500 = status == 500 and refined is not None and issubclass(refined, ProviderError)
+    base = (
+        ProviderError
+        if provider_at_500
+        else (STREAM_TYPE_CLASSES.get(stream_type) if stream_type else None) or STATUS_CLASSES.get(status) or RelayAPIError
+    )
     # A code only narrows: it applies when its class sits under the status class (VALIDATION_ERROR at 400 stays InvalidRequestError).
     return refined if refined is not None and issubclass(refined, base) else base
 

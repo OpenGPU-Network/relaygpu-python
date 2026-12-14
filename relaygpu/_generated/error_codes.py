@@ -87,7 +87,7 @@ class IdempotencyKeyReusedError(ValidationError):
 
 
 class ImageNoOutputError(ProviderError):
-    """`IMAGE_NO_OUTPUT` (HTTP 502)."""
+    """`IMAGE_NO_OUTPUT` (HTTP 500)."""
 
 
 class ImageTextResponseError(ValidationError):
@@ -203,11 +203,11 @@ class PromoCodeInvalidError(NotFoundError):
 
 
 class ProviderSchemaMismatchError(ProviderError):
-    """`PROVIDER_SCHEMA_MISMATCH` (HTTP 502)."""
+    """`PROVIDER_SCHEMA_MISMATCH` (HTTP 500)."""
 
 
 class ProviderUnavailableError(ProviderError):
-    """`PROVIDER_UNAVAILABLE` (HTTP 502)."""
+    """`PROVIDER_UNAVAILABLE` (HTTP 500)."""
 
 
 class RateLimitedError(RateLimitError):
@@ -351,7 +351,7 @@ class TopupNotFoundError(NotFoundError):
 
 
 class UpstreamError(ProviderError):
-    """`UPSTREAM_ERROR` (HTTP 502)."""
+    """`UPSTREAM_ERROR` (HTTP 500)."""
 
 
 class UpstreamInvalidRequestError(InvalidRequestError):

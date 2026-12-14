@@ -3,6 +3,20 @@
 `relaygpu-client` versions track the TypeScript client [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client)
 minor for minor: 0.1.x here is the port of 0.1.x there. The API may change before 1.0.
 
+## 0.1.6 (2026-12-14)
+
+- **Provider failures raise `ProviderError` again.** Since 2026-12-08 the API answers HTTP 500 (it was 502) for
+  provider failures, with `error.code` `UPSTREAM_ERROR`, `PROVIDER_UNAVAILABLE`, `PROVIDER_SCHEMA_MISMATCH` or
+  `IMAGE_NO_OUTPUT`. 0.1.5 raised `RelayInternalError` for them; 0.1.6 raises `UpstreamError`,
+  `ProviderUnavailableError`, `ProviderSchemaMismatchError` and `ImageNoOutputError`, each a `ProviderError`.
+  A 500 with any other code, or none, is still a `RelayInternalError`, and a 502 is still a `ProviderError`.
+  Branch on `e.code` or catch `ProviderError`. Retries are unchanged: they follow the status (5xx), so these
+  failures are retried as they were at 502.
+- **Status table:** the four provider codes are documented at HTTP 500 (`scripts/error_statuses.json` and the
+  class docstrings); their classes keep `ProviderError` as base.
+- **Generated types** follow the prod public spec of 2026-12-14: `PrefsPatch` and `PrefsView` (Smith prefs) gain
+  `suggest_drafts`. No breaking change.
+
 ## 0.1.5 (2026-12-03)
 
 - **Generated types** follow the prod public spec of 2026-12-03: `prompt_cache_retention` (`"in_memory" | "24h"`)
