@@ -22,6 +22,7 @@ MODEL_OPERATIONS: dict[str, dict[str, str]] = {
     },
     "Image": {
         "ByteDance/doubao-seedream-5-0-pro-260628": "image_seedream_5_0_pro_generate",
+        "ByteDance/doubao-seedream-5-5-261028": "image_seedream_5_0_pro_generate",
         "ClarityAI/creative": "image_clarity_upscale",
         "ClarityAI/crystal": "image_clarity_upscale",
         "ClarityAI/flux": "image_clarity_upscale",
@@ -31,11 +32,14 @@ MODEL_OPERATIONS: dict[str, dict[str, str]] = {
         "google/gemini-3-pro-image": "image_gemini_3_generate",
         "google/gemini-3.1-flash-image-preview": "image_gemini_3_generate",
         "google/gemini-nano-banana-2.1": "image_gemini_3_generate",
+        "google/gemini-nano-banana-3": "image_gemini_3_generate",
         "openai/gpt-image-1.5-I2I": "image_gpt_image_edit",
         "openai/gpt-image-1.5-T2I": "image_gpt_image_generate",
         "openai/gpt-image-2": "image_gpt_image_2_generate",
         "openai/gpt-image-2.5-flare": "image_gpt_image_2_generate",
         "openai/gpt-image-2.5-sunburst": "image_gpt_image_2_generate",
+        "openai/gpt-image-2.6-flare": "image_gpt_image_2_generate",
+        "openai/gpt-image-2.6-sunburst": "image_gpt_image_2_generate",
     },
     "OpenAI": {
         "ByteDance/doubao-seed-2-1-pro-260915": "openai_chat_completions",
@@ -198,6 +202,7 @@ OPERATION_REQUEST_SCHEMAS: dict[str, str] = {
 # Image models this release knows (any other name works too).
 KnownImageModel = Literal[
     "ByteDance/doubao-seedream-5-0-pro-260628",
+    "ByteDance/doubao-seedream-5-5-261028",
     "ClarityAI/creative",
     "ClarityAI/crystal",
     "ClarityAI/flux",
@@ -207,11 +212,14 @@ KnownImageModel = Literal[
     "google/gemini-3-pro-image",
     "google/gemini-3.1-flash-image-preview",
     "google/gemini-nano-banana-2.1",
+    "google/gemini-nano-banana-3",
     "openai/gpt-image-1.5-I2I",
     "openai/gpt-image-1.5-T2I",
     "openai/gpt-image-2",
     "openai/gpt-image-2.5-flare",
     "openai/gpt-image-2.5-sunburst",
+    "openai/gpt-image-2.6-flare",
+    "openai/gpt-image-2.6-sunburst",
 ]
 
 # Video models this release knows.
