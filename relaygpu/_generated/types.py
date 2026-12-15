@@ -676,6 +676,66 @@ DoubaoSeedance20Up720pV2VRequest = TypedDict(
 )
 
 
+# Request schema for the base Doubao Seedance 2.5 Flash route: the faster,
+DoubaoSeedance25FlashRequest = TypedDict(
+    "DoubaoSeedance25FlashRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'str | None',
+        "first_frame_url": 'str | None',
+        "last_frame_url": 'str | None',
+        "reference_image_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "reference_video_url": 'str | None',
+        "reference_audio_url": 'str | None',
+        "resolution": 'Literal["480p", "720p"] | None',
+        "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "duration": 'int | None',
+        "generate_audio": 'bool | None',
+        "camera_fixed": 'bool | None',
+        "watermark": 'bool | None',
+        "seed": 'int | None',
+        "execution_expires_after": 'int | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "reference_audio_urls": 'list[str] | None',
+        "omni_reference_task_type": 'Literal["auto", "reference", "edit", "extend"] | None',
+    },
+    total=False,
+)
+
+
+# Request schema for Doubao Seedance 2.5 Flash V2V (video-to-video):
+DoubaoSeedance25FlashV2VRequest = TypedDict(
+    "DoubaoSeedance25FlashV2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'str | None',
+        "reference_image_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "reference_video_url": 'str | None',
+        "reference_audio_url": 'str | None',
+        "resolution": 'Literal["480p", "720p"] | None',
+        "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "duration": 'Required[int]',
+        "generate_audio": 'bool | None',
+        "camera_fixed": 'bool | None',
+        "watermark": 'bool | None',
+        "seed": 'int | None',
+        "execution_expires_after": 'int | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "reference_audio_urls": 'list[str] | None',
+        "omni_reference_task_type": 'Literal["auto", "reference", "edit", "extend"] | None',
+    },
+    total=False,
+)
+
+
 # Request schema for the base (non-V2V) Doubao Seedance 2.5 route.
 DoubaoSeedance25Request = TypedDict(
     "DoubaoSeedance25Request",
@@ -699,6 +759,9 @@ DoubaoSeedance25Request = TypedDict(
         "mode": 'Literal["auto", "direct"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "reference_audio_urls": 'list[str] | None',
+        "omni_reference_task_type": 'Literal["auto", "reference", "edit", "extend"] | None',
     },
     total=False,
 )
@@ -714,7 +777,7 @@ DoubaoSeedance25V2VRequest = TypedDict(
         "last_frame_url": 'str | None',
         "reference_image_url": 'str | None',
         "reference_image_urls": 'list[str] | None',
-        "reference_video_url": 'Required[str]',
+        "reference_video_url": 'str | None',
         "reference_audio_url": 'str | None',
         "resolution": 'Literal["480p", "720p"] | None',
         "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
@@ -727,6 +790,9 @@ DoubaoSeedance25V2VRequest = TypedDict(
         "mode": 'Literal["auto", "direct"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "reference_audio_urls": 'list[str] | None',
+        "omni_reference_task_type": 'Literal["auto", "reference", "edit", "extend"] | None',
     },
     total=False,
 )
@@ -1652,6 +1718,47 @@ class KlingV3T2VResponse(TypedDict, total=False):
     task_address: str | None
     mode: str | None
     expires_at: str | None
+
+
+# Request schema for Kling v4 Flash (`KlingTeam/v4-flash`): text, a first
+KlingV4FlashRequest = TypedDict(
+    "KlingV4FlashRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["720p"]',
+        "duration": 'int',
+        "aspect_ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "first_frame_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+# Request schema for Kling v4 Flash V2V (`KlingTeam/v4-flash-V2V`): edit a
+KlingV4FlashV2VRequest = TypedDict(
+    "KlingV4FlashV2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["720p"]',
+        "duration": 'int',
+        "aspect_ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "first_frame_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "reference_video_urls": 'list[str] | None',
+        "base_video_url": 'str | None',
+        "keep_original_audio": 'bool',
+    },
+    total=False,
+)
 
 
 # Request schema for Kling v4 (`KlingTeam/v4`): text, keyframes or
@@ -3229,6 +3336,39 @@ class VeoFastResponse(TypedDict, total=False):
     expires_at: str | None
 
 
+# Request schema for Vidu Lip Sync: `video_url` plus exactly one of
+ViduLipSyncRequest = TypedDict(
+    "ViduLipSyncRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "video_url": 'Required[str]',
+        "audio_url": 'str | None',
+        "text": 'str | None',
+        "voice_id": 'str | None',
+        "language": 'str | None',
+        "speed": 'float | None',
+        "volume": 'int | None',
+        "ref_photo_url": 'str | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class ViduLipSyncResponse(TypedDict, total=False):
+    """Response schema for Vidu Lip Sync. `duration` is the billed length: the"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+
+
 class WalletStatus(TypedDict, total=False):
     """Your real balance (promo credits never count) and how many hours it"""
 
@@ -3624,6 +3764,8 @@ __all__ = [
     "DoubaoSeedance20Response",
     "DoubaoSeedance20Up720pRequest",
     "DoubaoSeedance20Up720pV2VRequest",
+    "DoubaoSeedance25FlashRequest",
+    "DoubaoSeedance25FlashV2VRequest",
     "DoubaoSeedance25Request",
     "DoubaoSeedance25V2VRequest",
     "DoubaoSeedanceV2VRequest",
@@ -3687,6 +3829,8 @@ __all__ = [
     "KlingV3Shot",
     "KlingV3T2VRequest",
     "KlingV3T2VResponse",
+    "KlingV4FlashRequest",
+    "KlingV4FlashV2VRequest",
     "KlingV4Request",
     "KlingV4Response",
     "KlingV4V2VRequest",
@@ -3814,6 +3958,8 @@ __all__ = [
     "ValidationError",
     "VeoFastRequest",
     "VeoFastResponse",
+    "ViduLipSyncRequest",
+    "ViduLipSyncResponse",
     "WalletStatus",
     "Wan26I2VRequest",
     "Wan26I2VResponse",
