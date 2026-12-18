@@ -579,6 +579,62 @@ class DoubaoSeedance15ProResponse(TypedDict, total=False):
     expires_at: str | None
 
 
+# The Seedance 2.0 Filter-Off body: resolution tops out at 1080p.
+DoubaoSeedance20FilterOffRequest = TypedDict(
+    "DoubaoSeedance20FilterOffRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'str | None',
+        "first_frame_url": 'str | None',
+        "last_frame_url": 'str | None',
+        "reference_image_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "reference_video_url": 'str | None',
+        "reference_audio_url": 'str | None',
+        "resolution": 'Literal["480p", "720p", "1080p"] | None',
+        "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "duration": 'int | None',
+        "generate_audio": 'bool | None',
+        "camera_fixed": 'bool | None',
+        "watermark": 'bool | None',
+        "seed": 'int | None',
+        "execution_expires_after": 'int | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+# The Seedance 2.0 Filter-Off video-to-video body: resolution tops out at 1080p.
+DoubaoSeedance20FilterOffV2VRequest = TypedDict(
+    "DoubaoSeedance20FilterOffV2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'str | None',
+        "first_frame_url": 'str | None',
+        "last_frame_url": 'str | None',
+        "reference_image_url": 'str | None',
+        "reference_image_urls": 'list[str] | None',
+        "reference_video_url": 'Required[str]',
+        "reference_audio_url": 'str | None',
+        "resolution": 'Literal["480p", "720p", "1080p"] | None',
+        "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+        "duration": 'int | None',
+        "generate_audio": 'bool | None',
+        "camera_fixed": 'bool | None',
+        "watermark": 'bool | None',
+        "seed": 'int | None',
+        "execution_expires_after": 'int | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
 # Request schema for Doubao Seedance 2.0 video generation.
 DoubaoSeedance20Request = TypedDict(
     "DoubaoSeedance20Request",
@@ -591,7 +647,7 @@ DoubaoSeedance20Request = TypedDict(
         "reference_image_urls": 'list[str] | None',
         "reference_video_url": 'str | None',
         "reference_audio_url": 'str | None',
-        "resolution": 'Literal["480p", "720p", "1080p"] | None',
+        "resolution": 'Literal["480p", "720p", "1080p", "4k"] | None',
         "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
         "duration": 'int | None',
         "generate_audio": 'bool | None',
@@ -748,7 +804,7 @@ DoubaoSeedance25Request = TypedDict(
         "reference_image_urls": 'list[str] | None',
         "reference_video_url": 'str | None',
         "reference_audio_url": 'str | None',
-        "resolution": 'Literal["480p", "720p"] | None',
+        "resolution": 'Literal["480p", "720p", "1080p", "4k"] | None',
         "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
         "duration": 'int | None',
         "generate_audio": 'bool | None',
@@ -779,7 +835,7 @@ DoubaoSeedance25V2VRequest = TypedDict(
         "reference_image_urls": 'list[str] | None',
         "reference_video_url": 'str | None',
         "reference_audio_url": 'str | None',
-        "resolution": 'Literal["480p", "720p"] | None',
+        "resolution": 'Literal["480p", "720p", "1080p", "4k"] | None',
         "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
         "duration": 'Required[int]',
         "generate_audio": 'bool | None',
@@ -810,7 +866,7 @@ DoubaoSeedanceV2VRequest = TypedDict(
         "reference_image_urls": 'list[str] | None',
         "reference_video_url": 'Required[str]',
         "reference_audio_url": 'str | None',
-        "resolution": 'Literal["480p", "720p", "1080p"] | None',
+        "resolution": 'Literal["480p", "720p", "1080p", "4k"] | None',
         "ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
         "duration": 'int | None',
         "generate_audio": 'bool | None',
@@ -1117,13 +1173,32 @@ class GpuSpec(TypedDict, total=False):
     memory_gb: int | None
 
 
+# Request schema for HappyHorse 1.1 image-to-video generation.
+HappyHorse11I2VRequest = TypedDict(
+    "HappyHorse11I2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "first_frame_url": 'Required[str]',
+        "prompt": 'str | None',
+        "resolution": 'Literal["480P", "720P", "1080P"] | None',
+        "duration": 'int | None',
+        "watermark": 'bool | None',
+        "seed": 'int | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
 # Request schema for HappyHorse 1.1 text-to-video generation.
 HappyHorse11T2VRequest = TypedDict(
     "HappyHorse11T2VRequest",
     {
         "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
         "prompt": 'Required[str]',
-        "resolution": 'Literal["720P", "1080P"] | None',
+        "resolution": 'Literal["480P", "720P", "1080P"] | None',
         "ratio": 'Literal["16:9", "9:16", "1:1", "4:3", "3:4", "4:5", "5:4", "9:21", "21:9"] | None',
         "duration": 'int | None',
         "watermark": 'bool | None',
@@ -1578,7 +1653,7 @@ KlingV3I2VRequest = TypedDict(
         "multi_shot": 'bool | None',
         "shot_type": 'Literal["customize"] | None',
         "multi_prompt": 'list[KlingV3Shot] | None',
-        "quality_mode": 'Literal["std", "pro"] | None',
+        "quality_mode": 'Literal["std", "pro", "4k"] | None',
         "sound": 'bool | None',
         "negative_prompt": 'str | None',
         "mode": 'Literal["auto", "direct"] | None',
@@ -1610,7 +1685,7 @@ KlingV3MotionControlRequest = TypedDict(
         "image_url": 'Required[str]',
         "video_url": 'Required[str]',
         "character_orientation": 'Required[Literal["image", "video"]]',
-        "quality_mode": 'Literal["std", "pro"] | None',
+        "quality_mode": 'Literal["std", "pro", "4k"] | None',
         "prompt": 'str | None',
         "duration": 'Literal[5, 10] | None',
         "aspect_ratio": 'Literal["16:9", "9:16", "1:1"] | None',
@@ -1642,7 +1717,7 @@ KlingV3OmniRequest = TypedDict(
         "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
         "prompt": 'str | None',
         "negative_prompt": 'str | None',
-        "quality_mode": 'Literal["std", "pro"] | None',
+        "quality_mode": 'Literal["std", "pro", "4k"] | None',
         "aspect_ratio": 'Literal["16:9", "9:16", "1:1"] | None',
         "duration": 'int | None',
         "multi_shot": 'bool | None',
@@ -1696,7 +1771,7 @@ KlingV3T2VRequest = TypedDict(
         "multi_shot": 'bool | None',
         "shot_type": 'Literal["customize"] | None',
         "multi_prompt": 'list[KlingV3Shot] | None',
-        "quality_mode": 'Literal["std", "pro"] | None',
+        "quality_mode": 'Literal["std", "pro", "4k"] | None',
         "sound": 'bool | None',
         "negative_prompt": 'str | None',
         "mode": 'Literal["auto", "direct"] | None',
@@ -3760,6 +3835,8 @@ __all__ = [
     "DeleteKeyResponse",
     "DoubaoSeedance15ProRequest",
     "DoubaoSeedance15ProResponse",
+    "DoubaoSeedance20FilterOffRequest",
+    "DoubaoSeedance20FilterOffV2VRequest",
     "DoubaoSeedance20Request",
     "DoubaoSeedance20Response",
     "DoubaoSeedance20Up720pRequest",
@@ -3788,6 +3865,7 @@ __all__ = [
     "GptImageT2IRequest",
     "GptImageT2IResponse",
     "GpuSpec",
+    "HappyHorse11I2VRequest",
     "HappyHorse11T2VRequest",
     "HappyHorseI2VRequest",
     "HappyHorseR2VRequest",
