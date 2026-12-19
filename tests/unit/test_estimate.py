@@ -69,6 +69,39 @@ class TestEstimateCost:
             1, abs=close(8)
         )
 
+    async def test_per_input_image_once_per_request_on_image_and_per_second_video_rows_only_with_output(self, make: Any) -> None:
+        pricing = {
+            "pricing": [
+                {
+                    "mode": "direct",
+                    "model": "image.x-ai/grok-imagine-image-2.0",
+                    "billing_type": "per_image",
+                    "per_image_resolution": {"1K|low": 0.02, "2K|medium": 0.07, "default": 0.07},
+                    "per_input_image": 0.002,
+                },
+                {
+                    "mode": "direct",
+                    "model": "video.x-ai/grok-imagine-video-1.5",
+                    "billing_type": "per_second_video",
+                    "per_second_video": {"720p": 0.05},
+                    "per_input_image": 0.002,
+                },
+                {"mode": "direct", "model": "image.a/no-rate", "billing_type": "per_image", "per_image": 0.04},
+            ],
+            "total_count": 3,
+        }
+
+        async def run(model: str, usage: dict[str, Any]) -> Any:
+            return await maybe(make(Mock(json_reply(200, pricing))).estimate_cost(model, usage))
+
+        g = await run("x-ai/grok-imagine-image-2.0", {"image_count": 2, "resolution_tier": "2K|medium", "input_images": 3})
+        assert g["usd"] == pytest.approx(2 * 0.07 + 3 * 0.002, abs=close(8))
+        assert g["basis"] == "per_image: 2 × $0.07 (2K|medium) + per_input_image: 3 × $0.002"
+        v = await run("x-ai/grok-imagine-video-1.5", {"duration_seconds": 6, "resolution_tier": "720p", "input_images": 1})
+        assert v["basis"] == "per_second_video: 6 s × $0.05 (720p) + per_input_image: 1 × $0.002"
+        assert (await run("x-ai/grok-imagine-image-2.0", {"image_count": 0, "input_images": 3}))["usd"] == 0  # no output, no fee
+        assert (await run("a/no-rate", {"image_count": 1, "input_images": 3}))["basis"] == "per_image: 1 × $0.04"  # no rate
+
     async def test_per_character_per_second_audio_per_media_token(self, make: Any) -> None:
         assert (await est(make, "Qwen/qwen3-tts-flash", {"character_count": 17}))["usd"] == pytest.approx(
             (17 * 0.0112) / 1000, abs=close(10)

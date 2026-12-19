@@ -115,6 +115,16 @@ def _tokens(row: Mapping[str, Any], u: UsageInput, allow_context_tier: bool = Tr
     return usd, f"per_token{' (long context)' if long else ''}: {' + '.join(parts)}"
 
 
+def _with_input_images(part: Part, row: Mapping[str, Any], u: UsageInput, produced: bool) -> Part:
+    """Adds ``input_images × per_input_image`` once per request, only when the call produced output (as the server
+    bills it)."""
+    rate = row.get("per_input_image")
+    n = _or(u.get("input_images"), 0)
+    if not rate or not n or not produced:
+        return part
+    return part[0] + n * rate, f"{part[1]} + per_input_image: {js_number(n)} × {money(rate)}"
+
+
 def _images(row: Mapping[str, Any], u: UsageInput) -> Part:
     count = _or(u.get("image_count"), 1)
     res = row.get("per_image_resolution")
@@ -122,9 +132,11 @@ def _images(row: Mapping[str, Any], u: UsageInput) -> Part:
         t = _tier_rate(res, [u.get("resolution_tier")])
         if t is None:
             raise RelayError(f"estimate_cost: no usable per_image_resolution rate for {row['model']}")
-        return count * t[0], f"per_image: {js_number(count)} × {money(t[0])} ({t[1]})"
-    rate = _or(row.get("per_image"), 0)
-    return count * rate, f"per_image: {js_number(count)} × {money(rate)}"
+        part: Part = (count * t[0], f"per_image: {js_number(count)} × {money(t[0])} ({t[1]})")
+    else:
+        rate = _or(row.get("per_image"), 0)
+        part = (count * rate, f"per_image: {js_number(count)} × {money(rate)}")
+    return _with_input_images(part, row, u, count > 0)
 
 
 def _sound(u: UsageInput) -> str | None:
@@ -176,7 +188,7 @@ def _base(row: Mapping[str, Any], u: UsageInput) -> Part:
         t = _tier_rate(psv if isinstance(psv, Mapping) else None, _video_candidates(u))
         if t is None:
             raise RelayError(f"estimate_cost: no usable per_second_video rate for {row['model']}")
-        return s * t[0], f"per_second_video: {js_number(s)} s × {money(t[0])} ({t[1]})"
+        return _with_input_images((s * t[0], f"per_second_video: {js_number(s)} s × {money(t[0])} ({t[1]})"), row, u, s > 0)
     if bt == "per_media_token":
         i = _or(u.get("media_input_tokens"), 0)
         o = _or(u.get("media_output_tokens"), 0)

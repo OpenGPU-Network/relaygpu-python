@@ -3,6 +3,28 @@
 `relaygpu-client` versions track the TypeScript client [`@relaygpu/client`](https://www.npmjs.com/package/@relaygpu/client)
 minor for minor: 0.1.x here is the port of 0.1.x there. The API may change before 1.0.
 
+## 0.1.7 (2026-12-20)
+
+- **Generated types** follow the prod public spec of 2026-12-19. New image models: `openai/gpt-image-2.6-flare`,
+  `openai/gpt-image-2.6-sunburst`, `ByteDance/doubao-seedream-5-5-261028`, `google/gemini-nano-banana-3` and
+  `x-ai/grok-imagine-image-2.0` (new route `/v2/image/grok-imagine/generate`). New video routes: `KlingTeam/v4-flash`
+  and `KlingTeam/v4-flash-V2V`, `ByteDance/doubao-seedance-2-5-flash-261115` and its `-V2V`, `Vidu/lip-sync`,
+  `meta/muse-video-2` and `x-ai/grok-imagine-video-1.5`. All of them are in `KnownImageModel` / `KnownVideoModel`, so
+  `image.generate` and `video.generate` take them by name; `run()` took them already.
+- **New request fields and values:** Seedance 2.5 takes `reference_video_urls`, `reference_audio_urls` and
+  `omni_reference_task_type`, and `reference_video_url` is optional on its V2V route (send it or
+  `reference_video_urls`); `resolution` `"4k"` on Seedance 2.0 and 2.5 and `"1080p"` on 2.5; `duration` up to 30 on
+  the four Seedance 2.5 routes; `quality_mode` `"4k"` on Kling v3; `resolution` `"480P"` on HappyHorse 1.1; GPT
+  Image 2 takes `webp` and `gif` output, `background`, `moderation`, `complexity`, `markup`, `frame_count`,
+  `frame_duration_ms` and `safety_identifier`; Seedream gains `background` and `safety_identifier`, the Gemini route
+  `background`, `mime_type`, `person_generation`, `prominent_people`, `task` and `thinking_level`; `prompt` is
+  optional on the Gemini route (the Nano Banana 3 upscale task). The filter-off Seedance 2.0 routes and HappyHorse
+  1.1 I2V have their own request shapes now, each the old one or wider.
+- **`estimate_cost` prices input images.** Pricing rows may carry `per_input_image` (Seedream 5.5, Grok Imagine Image
+  2.0 and Video 1.5): pass `input_images` in the usage and the estimate adds that rate once per request, when the call
+  produced output, as the server bills it. `resolution_tier` takes a composite key such as `2K|medium`.
+- Five chat models joined the model map; `moonshotai/kimi-k2.6` and `zai-org/glm-5.1` left it. No breaking change.
+
 ## 0.1.6 (2026-12-14)
 
 - **Provider failures raise `ProviderError` again.** Since 2026-12-08 the API answers HTTP 500 (it was 502) for
