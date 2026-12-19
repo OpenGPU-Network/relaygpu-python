@@ -103,7 +103,11 @@ class UsageInput(TypedDict, total=False):
     cache_write_1h_input_tokens: float
     image_count: float
     resolution_tier: str
-    """Resolution key of a resolution-priced row (``1K``, ``2K``, ``4K``, ``1024x1024``, …)."""
+    """Resolution key of a resolution-priced row (``1K``, ``2K``, ``4K``, ``1024x1024``, …, or a composite
+    ``resolution|quality`` key such as ``2K|medium``)."""
+    input_images: float
+    """Input images the request sends (reference, source or frame images), priced by a row's ``per_input_image`` once
+    per request."""
     duration_seconds: float
     quality_mode: str
     """Video: ``std`` | ``pro`` (Kling)."""
