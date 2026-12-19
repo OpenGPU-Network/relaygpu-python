@@ -1173,6 +1173,78 @@ class GpuSpec(TypedDict, total=False):
     memory_gb: int | None
 
 
+class GrokFrameImage(TypedDict, total=False):
+    """One pinned frame: an input image plus where it sits in the clip."""
+
+    type: Required[Literal["image_url"]]
+    image_url: Required[InputMediaUrl]
+    frame_type: Required[Literal["first_frame", "last_frame"]]
+
+
+# Request schema for Grok Imagine Image 2.0: `prompt` alone generates,
+GrokImageRequest = TypedDict(
+    "GrokImageRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "model": 'str | None',
+        "prompt": 'Required[str]',
+        "input_references": 'list[InputImageReference] | None',
+        "n": 'int',
+        "resolution": 'Literal["1K", "2K"]',
+        "quality": 'Literal["low", "medium", "auto"] | None',
+        "aspect_ratio": 'Literal["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1", "21:9", "5:2", "auto"] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class GrokImageResponse(TypedDict, total=False):
+    """Response schema for Grok Imagine Image 2.0. Images come back as links"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    resolution: str | None
+    quality: str | None
+    task_id: str | None
+    mode: str | None
+    expires_at: str | None
+
+
+# Request schema for Grok Imagine Video 1.5 (`x-ai/grok-imagine-video-1.5`):
+GrokVideo15Request = TypedDict(
+    "GrokVideo15Request",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'str | None',
+        "duration": 'int',
+        "resolution": 'Required[Literal["480p", "720p", "1080p"]]',
+        "aspect_ratio": 'Literal["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"] | None',
+        "frame_images": 'list[GrokFrameImage] | None',
+        "generate_audio": 'bool | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class GrokVideo15Response(TypedDict, total=False):
+    """Response schema for Grok Imagine Video 1.5. `duration` is the billed"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    resolution: str | None
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+
+
 # Request schema for HappyHorse 1.1 image-to-video generation.
 HappyHorse11I2VRequest = TypedDict(
     "HappyHorse11I2VRequest",
@@ -1365,6 +1437,19 @@ class IndexTts2Response(TypedDict, total=False):
     content_type: str | None
     task_id: str | None
     mode: str | None
+
+
+class InputImageReference(TypedDict, total=False):
+    """One input image: `{"type": "image_url", "image_url": {"url": ...}}`."""
+
+    type: Required[Literal["image_url"]]
+    image_url: Required[InputMediaUrl]
+
+
+class InputMediaUrl(TypedDict, total=False):
+    """The link of one input: an http(s) URL or a base64 data URL."""
+
+    url: Required[str]
 
 
 class InstanceAccepted(TypedDict, total=False):
@@ -2233,6 +2318,45 @@ class ModelsResponse(TypedDict, total=False):
     direct: dict[str, list[ModelRow]] | None
     opengpu: dict[str, list[ModelRow]] | None
     model_restrictions_per_tier: Required[dict[str, list[str]]]
+
+
+# Request schema for Muse Video 2 (`meta/muse-video-2`): text-to-video,
+MuseVideo2Request = TypedDict(
+    "MuseVideo2Request",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "duration": 'int',
+        "resolution": 'Literal["720p"]',
+        "aspect_ratio": 'Literal["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"] | None',
+        "input_references": 'list[MuseVideoReference] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class MuseVideo2Response(TypedDict, total=False):
+    """Response schema for Muse Video 2. `duration` is the billed length: the"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+
+
+class MuseVideoReference(TypedDict, total=False):
+    """One Muse Video 2 input: `type` names the kind and the key of that name"""
+
+    type: Required[Literal["image_url", "audio_url", "video_url"]]
+    image_url: InputMediaUrl | None
+    audio_url: InputMediaUrl | None
+    video_url: InputMediaUrl | None
 
 
 class MusicChunk(TypedDict, total=False):
@@ -3865,6 +3989,11 @@ __all__ = [
     "GptImageT2IRequest",
     "GptImageT2IResponse",
     "GpuSpec",
+    "GrokFrameImage",
+    "GrokImageRequest",
+    "GrokImageResponse",
+    "GrokVideo15Request",
+    "GrokVideo15Response",
     "HappyHorse11I2VRequest",
     "HappyHorse11T2VRequest",
     "HappyHorseI2VRequest",
@@ -3877,6 +4006,8 @@ __all__ = [
     "ImagesResponse",
     "IndexTts2Request",
     "IndexTts2Response",
+    "InputImageReference",
+    "InputMediaUrl",
     "InstanceAccepted",
     "InstanceList",
     "InstanceRequest",
@@ -3938,6 +4069,9 @@ __all__ = [
     "ModelEndpoint",
     "ModelRow",
     "ModelsResponse",
+    "MuseVideo2Request",
+    "MuseVideo2Response",
+    "MuseVideoReference",
     "MusicChunk",
     "MusicCompositionPlan",
     "MusicGenerateRequest",

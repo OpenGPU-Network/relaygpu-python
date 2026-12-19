@@ -40,6 +40,7 @@ MODEL_OPERATIONS: dict[str, dict[str, str]] = {
         "openai/gpt-image-2.5-sunburst": "image_gpt_image_2_generate",
         "openai/gpt-image-2.6-flare": "image_gpt_image_2_generate",
         "openai/gpt-image-2.6-sunburst": "image_gpt_image_2_generate",
+        "x-ai/grok-imagine-image-2.0": "image_grok_imagine_generate",
     },
     "OpenAI": {
         "ByteDance/doubao-seed-2-1-pro-260915": "openai_chat_completions",
@@ -113,6 +114,8 @@ MODEL_OPERATIONS: dict[str, dict[str, str]] = {
         "Wan-AI/Wan2.5-T2V": "video_wan_25_t2v",
         "Wan-AI/Wan2.6-T2V": "video_wan_26_t2v",
         "google/veo-3.1-fast-generate-preview": "video_veo_3_1_fast_generate",
+        "meta/muse-video-2": "video_muse_video_2_generate",
+        "x-ai/grok-imagine-video-1.5": "video_grok_imagine_video_1_5_generate",
     },
 }
 
@@ -141,6 +144,7 @@ OPERATION_REQUEST_SCHEMAS: dict[str, str] = {
     "image_gpt_image_2_generate": "GptImage2Request",
     "image_gpt_image_edit": "GptImageI2IRequest",
     "image_gpt_image_generate": "GptImageT2IRequest",
+    "image_grok_imagine_generate": "GrokImageRequest",
     "image_qwen_edit": "QwenEditRequest",
     "image_qwen_generate": "QwenImageRequest",
     "image_realesrgan_upscale": "RealESRGANUpscaleRequest",
@@ -174,6 +178,7 @@ OPERATION_REQUEST_SCHEMAS: dict[str, str] = {
     "video_doubao_seedance_2_5_flash_v2v_generate": "DoubaoSeedance25FlashV2VRequest",
     "video_doubao_seedance_2_5_generate": "DoubaoSeedance25Request",
     "video_doubao_seedance_2_5_v2v_generate": "DoubaoSeedance25V2VRequest",
+    "video_grok_imagine_video_1_5_generate": "GrokVideo15Request",
     "video_happyhorse_1_0_i2v": "HappyHorseI2VRequest",
     "video_happyhorse_1_0_r2v": "HappyHorseR2VRequest",
     "video_happyhorse_1_0_t2v": "HappyHorseT2VRequest",
@@ -195,6 +200,7 @@ OPERATION_REQUEST_SCHEMAS: dict[str, str] = {
     "video_lucy_vton_3_generate": "LucyVton3Request",
     "video_minimax_h3_generate": "MiniMaxH3Request",
     "video_minimax_h3_v2v_generate": "MiniMaxH3V2VRequest",
+    "video_muse_video_2_generate": "MuseVideo2Request",
     "video_sora_2_i2v": "SoraI2VRequest",
     "video_sora_2_pro_i2v": "SoraProI2VRequest",
     "video_sora_2_pro_t2v": "SoraProT2VRequest",
@@ -230,6 +236,7 @@ KnownImageModel = Literal[
     "openai/gpt-image-2.5-sunburst",
     "openai/gpt-image-2.6-flare",
     "openai/gpt-image-2.6-sunburst",
+    "x-ai/grok-imagine-image-2.0",
 ]
 
 # Video models this release knows.
@@ -267,6 +274,8 @@ KnownVideoModel = Literal[
     "Wan-AI/Wan2.5-T2V",
     "Wan-AI/Wan2.6-T2V",
     "google/veo-3.1-fast-generate-preview",
+    "meta/muse-video-2",
+    "x-ai/grok-imagine-video-1.5",
 ]
 
 # Text-to-speech models this release knows.
