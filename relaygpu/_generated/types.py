@@ -500,6 +500,8 @@ class CustomerTaskItem(TypedDict, total=False):
     prompt: str | None
     urls: list[str]
     expires_at: str | None
+    draft_id: str | None
+    draft_expires_at: str | None
 
 
 class CustomerTaskPage(TypedDict, total=False):
@@ -1880,6 +1882,83 @@ class KlingV3T2VResponse(TypedDict, total=False):
     expires_at: str | None
 
 
+# Request schema for Kling v4.5 Draft to Video (`KlingTeam/v4.5-preview-D2V`):
+KlingV45D2VRequest = TypedDict(
+    "KlingV45D2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "draft_id": 'Required[str]',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class KlingV45D2VResponse(TypedDict, total=False):
+    """Response schema for Kling v4.5 Draft to Video. `duration` is the billed"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+
+
+# Request schema for Kling v4.5 I2V (`KlingTeam/v4.5-preview-I2V`): a first
+KlingV45I2VRequest = TypedDict(
+    "KlingV45I2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["480p", "1080p"]',
+        "duration": 'int',
+        "prompt_mode": 'Literal["director", "precision"] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "first_frame_url": 'Required[str]',
+        "last_frame_url": 'str | None',
+    },
+    total=False,
+)
+
+
+class KlingV45Response(TypedDict, total=False):
+    """Response schema for Kling v4.5 T2V and I2V. `duration` is the billed"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    duration: int | None
+    task_id: str | None
+    task_address: str | None
+    mode: str | None
+    expires_at: str | None
+    draft_id: str | None
+    draft_expires_at: str | None
+
+
+# Request schema for Kling v4.5 T2V (`KlingTeam/v4.5-preview-T2V`): text to video.
+KlingV45T2VRequest = TypedDict(
+    "KlingV45T2VRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "prompt": 'Required[str]',
+        "resolution": 'Literal["480p", "1080p"]',
+        "duration": 'int',
+        "prompt_mode": 'Literal["director", "precision"] | None',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "aspect_ratio": 'Literal["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"] | None',
+    },
+    total=False,
+)
+
+
 # Request schema for Kling v4 Flash (`KlingTeam/v4-flash`): text, a first
 KlingV4FlashRequest = TypedDict(
     "KlingV4FlashRequest",
@@ -2476,7 +2555,7 @@ OpenAIChatRequest = TypedDict(
         "reasoning": 'dict[str, Any] | None',
         "include_reasoning": 'bool | None',
         "structured_outputs": 'bool | None',
-        "mode": 'Literal["auto", "opengpu", "direct"] | None',
+        "mode": 'Literal["auto", "direct", "opengpu"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
         "routing": 'RoutingRequest | None',
@@ -2763,7 +2842,7 @@ RealESRGANUpscaleRequest = TypedDict(
         "image_b64": 'str | None',
         "model": 'Literal["TencentARC/RealESRGAN-x4plus", "TencentARC/RealESRGAN-x2plus", "TencentARC/RealESRGAN-x4plus-anime"] | None',
         "output_format": 'Literal["png", "jpeg", "jpg", "webp"] | None',
-        "mode": 'Literal["auto", "opengpu", "direct"] | None',
+        "mode": 'Literal["auto", "direct", "opengpu"] | None',
         "async": 'bool | None',
         "webhook_url": 'str | None',
     },
@@ -4038,6 +4117,11 @@ __all__ = [
     "KlingV3Shot",
     "KlingV3T2VRequest",
     "KlingV3T2VResponse",
+    "KlingV45D2VRequest",
+    "KlingV45D2VResponse",
+    "KlingV45I2VRequest",
+    "KlingV45Response",
+    "KlingV45T2VRequest",
     "KlingV4FlashRequest",
     "KlingV4FlashV2VRequest",
     "KlingV4Request",
