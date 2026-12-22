@@ -981,6 +981,112 @@ class Flux1Response(TypedDict, total=False):
     mode: str | None
 
 
+# One object's place. New images use `bbox`; edits use `from` with
+Flux31BoundingBox = TypedDict(
+    "Flux31BoundingBox",
+    {
+        "id": 'str | None',
+        "desc": 'str | None',
+        "bbox": 'list[float] | None',
+        "from": 'str | None',
+        "src_bbox": 'list[float] | None',
+        "tgt_bbox": 'list[float] | None',
+    },
+    total=False,
+)
+
+
+# Request schema for FLUX 3.1 Image: `prompt` alone generates, `prompt` with
+Flux31ImageRequest = TypedDict(
+    "Flux31ImageRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "model": 'str | None',
+        "prompt": 'Required[str]',
+        "input_references": 'list[InputImageReference] | None',
+        "aspect_ratio": 'Literal["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21", "auto"]',
+        "safety_tolerance": 'int',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "resolution": 'Literal["1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]',
+        "quality": 'Literal["low", "high"]',
+        "output_format": 'Literal["jpeg", "png"]',
+        "mask": 'str | None',
+        "bounding_boxes": 'list[Flux31BoundingBox] | None',
+        "grounding": 'Literal["off", "auto", "force"]',
+        "version": 'Literal["latest"]',
+    },
+    total=False,
+)
+
+
+class Flux31ImageResponse(TypedDict, total=False):
+    """Response schema for FLUX 3.1 Image. The image comes back as a link"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    resolution: str | None
+    task_id: str | None
+    mode: str | None
+    expires_at: str | None
+    quality: str | None
+
+
+# Request schema for FLUX 3 Image Klein: `prompt` alone generates, `prompt`
+Flux3ImageKleinRequest = TypedDict(
+    "Flux3ImageKleinRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "model": 'str | None',
+        "prompt": 'Required[str]',
+        "input_references": 'list[InputImageReference] | None',
+        "aspect_ratio": 'Literal["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21", "auto"]',
+        "safety_tolerance": 'int',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "resolution": 'Literal["768", "1K", "1.5K", "2K", "4K"]',
+        "output_format": 'Literal["jpeg", "png"]',
+        "seed": 'int | None',
+        "steps": 'int',
+    },
+    total=False,
+)
+
+
+# Request schema for FLUX 3 Image: `prompt` alone generates, `prompt` with
+Flux3ImageRequest = TypedDict(
+    "Flux3ImageRequest",
+    {
+        "store_output": 'Literal["provider", "relay1d", "relay7d", "relay30d"] | None',
+        "model": 'str | None',
+        "prompt": 'Required[str]',
+        "input_references": 'list[InputImageReference] | None',
+        "aspect_ratio": 'Literal["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21", "auto"]',
+        "safety_tolerance": 'int',
+        "mode": 'Literal["auto", "direct"] | None',
+        "async": 'bool | None',
+        "webhook_url": 'str | None',
+        "resolution": 'Literal["768", "1K", "1.5K", "2K", "4K"]',
+        "grounding": 'bool',
+        "version": 'Literal["latest"]',
+    },
+    total=False,
+)
+
+
+class Flux3ImageResponse(TypedDict, total=False):
+    """Response schema for FLUX 3 Image and FLUX 3 Image Klein. The image comes"""
+
+    urls: Required[list[str]]
+    model: Required[str]
+    resolution: str | None
+    task_id: str | None
+    mode: str | None
+    expires_at: str | None
+
+
 # Request schema for FLUX image generation.
 FluxRequest = TypedDict(
     "FluxRequest",
@@ -4057,6 +4163,12 @@ __all__ = [
     "FileResponse",
     "Flux1Request",
     "Flux1Response",
+    "Flux31BoundingBox",
+    "Flux31ImageRequest",
+    "Flux31ImageResponse",
+    "Flux3ImageKleinRequest",
+    "Flux3ImageRequest",
+    "Flux3ImageResponse",
     "FluxRequest",
     "FluxResponse",
     "GeminiRequest",
